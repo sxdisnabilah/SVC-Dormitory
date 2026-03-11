@@ -1,0 +1,3962 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SVC Dormitory • ระบบจองหอพัก</title>
+
+  <!-- Fonts + Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800;900&family=Prompt:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+
+  <style>
+    :root{
+      --bg:#eaf4ff;
+      --bg2:#d7ebff;
+
+      --ink:#1f2a44;
+      --muted:#6f7f9c;
+      --line:rgba(31,42,68,.10);
+
+      --brand:#2f80ed;
+      --brand2:#67b1ff;
+
+      --purple:#7c3aed;
+      --purple2:#a78bfa;
+
+      --good:#22c55e;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+
+      --radius:22px;
+      --shadow: 0 10px 30px rgba(20, 45, 90, .14);
+      --shadow2: 0 12px 40px rgba(20, 45, 90, .12);
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family:"Noto Sans Thai","Prompt",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--ink);
+      font-size:15px;
+      line-height:1.35;
+      background:
+        radial-gradient(1200px 500px at 20% 10%, #ffffff 0%, rgba(255,255,255,.6) 30%, transparent 60%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg2) 60%, #f6fbff 100%);
+      -webkit-tap-highlight-color:transparent;
+      text-rendering: geometricPrecision;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .wrap{
+      min-height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px 14px;
+    }
+
+    .phone{
+      width:390px;
+      max-width:96vw;
+      height:820px;
+      max-height:92vh;
+      border-radius:44px;
+      background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.9));
+      box-shadow: var(--shadow2);
+      border:1px solid rgba(255,255,255,.55);
+      position:relative;
+      overflow:hidden;
+    }
+    .phone::before{
+      content:"";
+      position:absolute; inset:0;
+      background: linear-gradient(180deg, rgba(47,128,237,.12) 0%, rgba(103,177,255,.10) 40%, rgba(255,255,255,.65) 100%);
+      pointer-events:none;
+    }
+
+    .app{
+      position:absolute; inset:0;
+      display:flex; flex-direction:column;
+    }
+
+    .topbar{
+      padding:18px 18px 10px;
+      position:relative;
+      z-index:2;
+    }
+    .topbar-row{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      min-width:0;
+    }
+    .logo, .logo2{
+      width:40px;height:40px;border-radius:16px;
+      display:grid; place-items:center;
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand2) 100%);
+      color:#fff;
+      box-shadow: 0 10px 24px rgba(47,128,237,.25);
+      flex:0 0 auto;
+    }
+    .logo2{
+      width:56px;height:56px;border-radius:22px;
+      border: 1px solid rgba(255,255,255,.65);
+      box-shadow: 0 18px 34px rgba(47,128,237,.22);
+    }
+    .brand h1{
+      margin:0;
+      font-size:15px;
+      font-weight:900;
+      line-height:1.05;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      letter-spacing:.2px;
+    }
+    .brand p{
+      margin:3px 0 0;
+      font-size:12px;
+      color:var(--muted);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      font-weight:600;
+    }
+    .actions{
+      display:flex; gap:10px; align-items:center;
+      flex:0 0 auto;
+    }
+    .icon-btn{
+      width:42px;height:42px;border-radius:18px;
+      border:1px solid rgba(255,255,255,.85);
+      background: rgba(255,255,255,.72);
+      box-shadow: 0 10px 22px rgba(20,45,90,.10);
+      display:grid; place-items:center;
+      cursor:pointer;
+      color:#2b5ca8;
+      position:relative;
+    }
+    .icon-btn:active{ transform: translateY(1px); }
+
+    .nbadge{
+      position:absolute;
+      right:6px;
+      top:6px;
+      min-width:18px;
+      height:18px;
+      padding:0 6px;
+      border-radius:999px;
+      background: rgba(124,58,237,1);
+      color:#fff;
+      font-size:11px;
+      font-weight:900;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      box-shadow: 0 10px 20px rgba(124,58,237,.18);
+      border:2px solid rgba(255,255,255,.90);
+      line-height:1;
+    }
+    .nbadge.show{ display:inline-flex; }
+
+    .content{
+      flex:1;
+      position:relative;
+      z-index:2;
+      padding:6px 14px 92px;
+      overflow:auto;
+      scrollbar-width:none;
+    }
+    .content::-webkit-scrollbar{ width:0; height:0; }
+
+    .card{
+      background: rgba(255,255,255,.88);
+      border:1px solid rgba(255,255,255,.65);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:14px;
+    }
+
+    .row{ display:flex; gap:12px; }
+    .col{ flex:1; }
+    .muted{ color: var(--muted); }
+    .tiny{ font-size:12px; }
+    .title{
+      margin:6px 0 10px;
+      font-weight:900;
+      font-size:16px;
+      letter-spacing:.2px;
+    }
+    .center{ text-align:center; }
+
+    .search{
+      display:flex; gap:10px; align-items:center;
+      background: rgba(255,255,255,.82);
+      border:1px solid rgba(31,42,68,.10);
+      border-radius:18px;
+      padding:10px 12px;
+      box-shadow: 0 10px 20px rgba(20,45,90,.10);
+    }
+    .search i{ color:#2b5ca8; }
+    .search input{
+      border:0; outline:0; background:transparent;
+      font-size:14px; width:100%;
+      font-family:inherit;
+      font-weight:600;
+      color: var(--ink);
+    }
+    .pill{
+      background: rgba(47,128,237,.12);
+      color:#1e56b6;
+      border:1px solid rgba(47,128,237,.18);
+      padding:7px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+      cursor:pointer;
+      user-select:none;
+    }
+    .pill.active{
+      background: linear-gradient(135deg, rgba(47,128,237,.20), rgba(103,177,255,.18));
+      box-shadow: 0 10px 18px rgba(47,128,237,.14);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:10px;
+    }
+    .qa{
+      padding:12px;
+      border-radius:20px;
+      border:1px solid rgba(31,42,68,.08);
+      background: rgba(255,255,255,.86);
+      box-shadow: 0 10px 22px rgba(20,45,90,.10);
+      cursor:pointer;
+      user-select:none;
+      position:relative;
+      overflow:hidden;
+    }
+    .qa::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background: radial-gradient(220px 120px at 0% 0%, rgba(255,255,255,.55), transparent 60%);
+      pointer-events:none;
+    }
+    .qa:active{ transform: translateY(1px); }
+    .qa .ic{
+      width:40px; height:40px; border-radius:14px;
+      display:grid; place-items:center;
+      margin-bottom:8px;
+      border:1px solid transparent;
+      position:relative;
+      z-index:1;
+    }
+    .qa h3{
+      margin:0;
+      font-size:13px;
+      font-weight:900;
+      letter-spacing:.1px;
+      position:relative;
+      z-index:1;
+    }
+    .qa p{
+      margin:2px 0 0;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.25;
+      font-weight:700;
+      position:relative;
+      z-index:1;
+    }
+
+    .qa-tone-blue{
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.88)),
+        linear-gradient(135deg, rgba(47,128,237,.14), rgba(103,177,255,.08));
+      border-color: rgba(47,128,237,.20);
+      box-shadow: 0 14px 28px rgba(47,128,237,.10);
+    }
+    .qa-tone-blue .ic{
+      background: rgba(47,128,237,.14);
+      color:#1e56b6;
+      border-color: rgba(47,128,237,.18);
+    }
+
+    .qa-tone-purple{
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.88)),
+        linear-gradient(135deg, rgba(124,58,237,.12), rgba(167,139,250,.08));
+      border-color: rgba(124,58,237,.18);
+      box-shadow: 0 14px 28px rgba(124,58,237,.10);
+    }
+    .qa-tone-purple .ic{
+      background: rgba(124,58,237,.14);
+      color: rgba(88,28,135,1);
+      border-color: rgba(124,58,237,.18);
+    }
+
+    .qa-tone-green{
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.88)),
+        linear-gradient(135deg, rgba(34,197,94,.12), rgba(15,118,110,.06));
+      border-color: rgba(34,197,94,.18);
+      box-shadow: 0 14px 28px rgba(34,197,94,.10);
+    }
+    .qa-tone-green .ic{
+      background: rgba(34,197,94,.14);
+      color:#0f7a37;
+      border-color: rgba(34,197,94,.18);
+    }
+
+    .qa-tone-amber{
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.88)),
+        linear-gradient(135deg, rgba(245,158,11,.12), rgba(251,191,36,.06));
+      border-color: rgba(245,158,11,.18);
+      box-shadow: 0 14px 28px rgba(245,158,11,.10);
+    }
+    .qa-tone-amber .ic{
+      background: rgba(245,158,11,.14);
+      color:#9a5b00;
+      border-color: rgba(245,158,11,.18);
+    }
+
+    .list{ display:flex; flex-direction:column; gap:10px; }
+    .item{
+      display:flex; gap:12px;
+      padding:12px;
+      border-radius:18px;
+      border:1px solid rgba(31,42,68,.08);
+      background: rgba(255,255,255,.88);
+      box-shadow: 0 10px 24px rgba(20,45,90,.10);
+      cursor:pointer;
+      user-select:none;
+    }
+    .item:active{ transform: translateY(1px); }
+    .thumb{
+      width:54px; height:54px; border-radius:18px;
+      background: linear-gradient(135deg, rgba(47,128,237,.22), rgba(103,177,255,.18));
+      display:grid; place-items:center;
+      color:#1e56b6;
+      flex:0 0 auto;
+      overflow:hidden;
+      background-size:cover;
+      background-position:center;
+    }
+    .thumb.has-img{ color:transparent; }
+    .item h4{ margin:0; font-size:14px; font-weight:900; }
+    .item .meta{
+      margin-top:2px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.25;
+      font-weight:600;
+    }
+
+    .badge{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:900;
+      border:1px solid rgba(31,42,68,.10);
+      white-space:nowrap;
+      height: fit-content;
+    }
+    .b-good{ background: rgba(34,197,94,.12); color:#0f7a37; border-color: rgba(34,197,94,.22); }
+    .b-warn{ background: rgba(245,158,11,.14); color:#9a5b00; border-color: rgba(245,158,11,.22); }
+    .b-bad { background: rgba(239,68,68,.12); color:#a10f0f; border-color: rgba(239,68,68,.22); }
+    .b-info{ background: rgba(47,128,237,.12); color:#1e56b6; border-color: rgba(47,128,237,.20); }
+
+    .btn{
+      width:100%;
+      border:0;
+      border-radius:18px;
+      padding:12px 14px;
+      font-family:inherit;
+      font-weight:900;
+      cursor:pointer;
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      transition: transform .12s ease;
+      user-select:none;
+    }
+    .btn:active{ transform: translateY(1px); }
+    .btn[disabled]{ opacity:.60; cursor:not-allowed; }
+    .btn-primary{
+      background: linear-gradient(180deg, var(--brand2), var(--brand));
+      color:#fff;
+      box-shadow: 0 16px 30px rgba(47,128,237,.28);
+    }
+    .btn-soft{
+      background: rgba(47,128,237,.10);
+      color:#1e56b6;
+      border:1px solid rgba(47,128,237,.18);
+    }
+    .btn-danger{
+      background: rgba(239,68,68,.12);
+      color:#a10f0f;
+      border:1px solid rgba(239,68,68,.20);
+    }
+
+    .field{
+      display:flex; align-items:center; gap:10px;
+      background: rgba(255,255,255,.92);
+      border:1px solid rgba(31,42,68,.10);
+      border-radius:18px;
+      padding:10px 12px;
+      box-shadow: 0 10px 22px rgba(20,45,90,.08);
+    }
+    .field i{ color:#2b5ca8; width:18px; text-align:center; }
+    .field input, .field select, .field textarea{
+      border:0; outline:0; width:100%;
+      font-family:inherit;
+      font-size:14px;
+      background:transparent;
+      resize:none;
+      font-weight:600;
+      color: var(--ink);
+    }
+    .field textarea{ min-height:86px; }
+
+    .segment{
+      display:flex;
+      background: rgba(255,255,255,.78);
+      border:1px solid rgba(31,42,68,.10);
+      border-radius:999px;
+      padding:5px;
+      box-shadow: 0 10px 22px rgba(20,45,90,.08);
+      gap:6px;
+    }
+    .seg-btn{
+      flex:1;
+      border:0;
+      background:transparent;
+      border-radius:999px;
+      padding:10px 10px;
+      font-family:inherit;
+      font-weight:900;
+      color: rgba(31,42,68,.55);
+      cursor:pointer;
+      display:flex; align-items:center; justify-content:center; gap:8px;
+    }
+    .seg-btn.active{
+      background: rgba(47,128,237,.14);
+      color:#1e56b6;
+      box-shadow: 0 10px 20px rgba(47,128,237,.14);
+    }
+
+    .bottom{
+      position:absolute;
+      left:12px;
+      right:12px;
+      bottom:12px;
+      z-index:3;
+      background: rgba(255,255,255,.88);
+      border:1px solid rgba(255,255,255,.80);
+      border-radius:28px;
+      padding:10px 10px;
+      box-shadow: 0 18px 42px rgba(20,45,90,.14);
+      backdrop-filter: blur(10px);
+    }
+    .nav{
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+    }
+    .nav a{
+      flex:1;
+      text-decoration:none;
+      color: rgba(31,42,68,.58);
+      padding:10px 10px;
+      border-radius:18px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:6px;
+      font-size:12px;
+      font-weight:900;
+      user-select:none;
+      transition:.15s ease;
+    }
+    .nav a i{
+      font-size:18px;
+      color: rgba(31,42,68,.62);
+    }
+    .nav a.active{
+      background: rgba(124,58,237,.14);
+      color: rgba(88,28,135,1);
+      box-shadow: 0 14px 30px rgba(124,58,237,.12);
+    }
+    .nav a.active i{ color: rgba(88,28,135,1); }
+
+    .screen{ display:none; }
+    .screen.active{ display:block; animation: fade .18s ease; }
+    @keyframes fade{ from{ opacity:.4; transform: translateY(6px);} to{ opacity:1; transform:none;} }
+
+    .overlay{
+      position:absolute; inset:0;
+      background: rgba(10,20,40,.40);
+      display:none;
+      align-items:flex-end;
+      z-index:10;
+    }
+    .overlay.show{ display:flex; }
+    .sheet{
+      width:100%;
+      border-radius:26px 26px 0 0;
+      background: rgba(255,255,255,.95);
+      border:1px solid rgba(255,255,255,.65);
+      box-shadow: 0 -18px 40px rgba(20,45,90,.18);
+      padding:12px 14px 18px;
+      max-height:82%;
+      overflow:auto;
+    }
+    .handle{
+      width:48px; height:5px; border-radius:999px;
+      background: rgba(31,42,68,.15);
+      margin:6px auto 12px;
+    }
+    .sheet h3{ margin:0 0 10px; font-size:16px; font-weight:900; }
+
+    .img-overlay{
+      position:absolute; inset:0;
+      background: rgba(10,15,30,.80);
+      display:none;
+      z-index:30;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+    .img-overlay.show{ display:flex; }
+    .img-box{
+      width:100%;
+      max-width:520px;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.18);
+      border-radius:22px;
+      overflow:hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,.35);
+      position:relative;
+    }
+    .img-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:12px 12px;
+      color: rgba(255,255,255,.92);
+      font-weight:900;
+      font-size:13px;
+    }
+    .img-close{
+      width:40px; height:40px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.20);
+      background: rgba(255,255,255,.12);
+      color:#fff;
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+    }
+    .img-close:active{ transform: translateY(1px); }
+    .img-body{ background: rgba(255,255,255,.02); }
+    .img-body img{
+      display:block;
+      width:100%;
+      height:auto;
+      max-height:70vh;
+      object-fit:contain;
+      background: rgba(0,0,0,.15);
+    }
+
+    .login-wrap{
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      padding:18px 18px 22px;
+      position:relative;
+      z-index:2;
+    }
+    .login-hero{
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(620px 280px at 50% 10%, rgba(255,255,255,.95) 0%, rgba(255,255,255,.35) 45%, transparent 72%),
+        linear-gradient(180deg, rgba(47,128,237,.10) 0%, rgba(103,177,255,.12) 38%, rgba(255,255,255,.88) 100%);
+      pointer-events:none;
+    }
+    .refresh{
+      position:absolute;
+      top:16px; right:16px;
+      width:48px;height:48px;border-radius:18px;
+      background: rgba(255,255,255,.82);
+      border:1px solid rgba(255,255,255,.70);
+      box-shadow: 0 16px 30px rgba(20,45,90,.12);
+      display:grid; place-items:center;
+      cursor:pointer;
+      color:#1e56b6;
+      z-index:3;
+    }
+    .login-card{
+      margin-top:88px;
+      background: linear-gradient(180deg, rgba(47,128,237,.10), rgba(255,255,255,.94));
+      border:1px solid rgba(255,255,255,.80);
+      border-radius:34px;
+      box-shadow: var(--shadow2);
+      padding:0;
+      flex:1;
+      overflow:hidden;
+      position:relative;
+    }
+    .login-top{
+      padding:18px 16px 10px;
+      text-align:center;
+    }
+    .login-brand{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+      margin-bottom:10px;
+    }
+    .login-title{
+      margin:0;
+      font-weight:900;
+      font-size:18px;
+      letter-spacing:.2px;
+      line-height:1.05;
+    }
+    .login-sub{
+      margin:4px 0 0;
+      font-size:12px;
+      color: rgba(31,42,68,.55);
+      font-weight:700;
+    }
+    .login-body{
+      padding:0 16px 16px;
+      overflow:auto;
+      max-height: calc(100% - 120px);
+      scrollbar-width:none;
+    }
+    .login-body::-webkit-scrollbar{ width:0; height:0; }
+    .login-actions{
+      display:flex; align-items:center; justify-content:center;
+      gap:6px;
+      margin-top:10px;
+      font-size:13px;
+    }
+    .link{
+      color:#1e56b6;
+      font-weight:900;
+      cursor:pointer;
+      user-select:none;
+    }
+    .hint{
+      margin-top:14px;
+      font-size:12px;
+      color: rgba(31,42,68,.55);
+      text-align:center;
+      font-weight:700;
+      line-height:1.35;
+    }
+
+    .is-login .bottom{ display:none; }
+    .is-login .topbar{ display:none; }
+    .is-login .content{ display:none; }
+
+    .dashbar{
+      background: rgba(255,255,255,.82);
+      border:1px solid rgba(255,255,255,.70);
+      border-radius:22px;
+      box-shadow: 0 14px 36px rgba(20,45,90,.12);
+      padding:12px;
+      margin-bottom:10px;
+    }
+    .dashhead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .dashhead .left{
+      display:flex; align-items:center; gap:10px;
+      min-width:0;
+    }
+    .dashic{
+      width:44px;height:44px;border-radius:18px;
+      display:grid;place-items:center;
+      background: rgba(47,128,237,.14);
+      color:#1e56b6;
+      border:1px solid rgba(47,128,237,.16);
+    }
+    .dashhead h2{
+      margin:0;
+      font-size:16px;
+      font-weight:900;
+      line-height:1.1;
+    }
+    .dashhead .sub{
+      margin-top:2px;
+      font-size:12px;
+      color: var(--muted);
+      font-weight:700;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .dashactions{ display:flex; gap:10px; }
+    .dashactions .icon-btn{
+      width:44px;height:44px;border-radius:18px;
+    }
+    .dashtools{ display:flex; gap:10px; }
+    .dashtools .btn{
+      border-radius:18px;
+      padding:11px 12px;
+    }
+
+    .cards-grid{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:12px;
+    }
+    .prop{
+      background: rgba(255,255,255,.90);
+      border:1px solid rgba(31,42,68,.10);
+      border-radius:22px;
+      overflow:hidden;
+      box-shadow: 0 14px 30px rgba(20,45,90,.12);
+      cursor:pointer;
+      user-select:none;
+    }
+    .prop:active{ transform: translateY(1px); }
+    .prop .img{
+      height:112px;
+      background:
+        radial-gradient(420px 220px at 20% 20%, rgba(255,255,255,.65) 0%, rgba(255,255,255,.20) 40%, transparent 70%),
+        linear-gradient(135deg, rgba(47,128,237,.22), rgba(103,177,255,.16));
+      position:relative;
+      overflow:hidden;
+      background-size:cover;
+      background-position:center;
+    }
+    .chip{
+      position:absolute;
+      left:10px;
+      bottom:10px;
+      background: rgba(255,255,255,.88);
+      border:1px solid rgba(255,255,255,.75);
+      border-radius:999px;
+      padding:6px 10px;
+      font-size:11px;
+      font-weight:900;
+      color: rgba(31,42,68,.72);
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      box-shadow: 0 10px 22px rgba(20,45,90,.12);
+      max-width: calc(100% - 20px);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .rate{
+      position:absolute;
+      right:10px;
+      top:10px;
+      background: rgba(255,255,255,.88);
+      border:1px solid rgba(255,255,255,.75);
+      border-radius:999px;
+      padding:6px 9px;
+      font-size:11px;
+      font-weight:900;
+      color: rgba(31,42,68,.72);
+      display:flex;
+      align-items:center;
+      gap:6px;
+      box-shadow: 0 10px 22px rgba(20,45,90,.12);
+    }
+    .prop .body{ padding:10px 10px 12px; }
+    .prop .name{
+      font-size:13px;
+      font-weight:900;
+      margin:0;
+      line-height:1.15;
+    }
+    .prop .price{
+      margin-top:6px;
+      font-weight:900;
+      font-size:12px;
+      color: rgba(31,42,68,.70);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .facts{
+      display:flex;
+      gap:10px;
+      margin-top:8px;
+      font-size:11px;
+      color: rgba(31,42,68,.55);
+      font-weight:800;
+      flex-wrap:wrap;
+    }
+    .facts span{ display:inline-flex; align-items:center; gap:6px; }
+
+    .profile-header{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      padding:8px 6px 10px;
+    }
+    .pbtn{
+      width:52px;
+      height:52px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.80);
+      background: rgba(255,255,255,.80);
+      box-shadow: 0 18px 34px rgba(20,45,90,.14);
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      color: rgba(31,42,68,.70);
+      flex:0 0 auto;
+    }
+    .pbtn:active{ transform: translateY(1px); }
+
+    .ptitles{
+      text-align:center;
+      flex:1;
+      padding-top:2px;
+    }
+    .ptitle{
+      font-size:22px;
+      font-weight:900;
+      margin:0;
+      line-height:1.05;
+      letter-spacing:.2px;
+    }
+    .psub{
+      margin-top:6px;
+      font-size:13px;
+      font-weight:700;
+      color: rgba(31,42,68,.55);
+    }
+    .ptool-stack{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      align-items:center;
+      justify-content:center;
+      font-size:16px;
+    }
+
+    .profile-card{
+      background: rgba(255,255,255,.86);
+      border:1px solid rgba(255,255,255,.75);
+      border-radius:34px;
+      box-shadow: 0 20px 50px rgba(20,45,90,.14);
+      overflow:hidden;
+      padding-bottom:14px;
+      position:relative;
+    }
+    .profile-cover{
+      height:170px;
+      background:
+        radial-gradient(420px 220px at 20% 25%, rgba(255,255,255,.78) 0%, rgba(255,255,255,.30) 45%, transparent 70%),
+        linear-gradient(135deg, rgba(167,139,250,.28), rgba(124,58,237,.16), rgba(103,177,255,.16));
+      position:relative;
+      z-index:1;
+      background-size:cover;
+      background-position:center;
+    }
+    .cover-plus{
+      position:absolute;
+      right:16px;
+      top:16px;
+      width:48px;height:48px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.85);
+      background: rgba(255,255,255,.84);
+      box-shadow: 0 18px 34px rgba(20,45,90,.14);
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      color: rgba(31,42,68,.65);
+      z-index:2;
+    }
+    .cover-plus:active{ transform: translateY(1px); }
+
+    .avatar-wrap{
+      display:flex;
+      justify-content:center;
+      margin-top:-44px;
+      position:relative;
+      z-index:3;
+    }
+    .avatar-ring{
+      width:108px;
+      height:108px;
+      border-radius:999px;
+      padding:6px;
+      background: linear-gradient(135deg, rgba(103,177,255,1), rgba(124,58,237,1));
+      box-shadow: 0 20px 46px rgba(124,58,237,.16);
+    }
+    .avatar{
+      width:100%;
+      height:100%;
+      border-radius:999px;
+      background: rgba(255,255,255,.92);
+      border:1px solid rgba(255,255,255,.70);
+      display:grid;
+      place-items:center;
+      color: rgba(31,42,68,.55);
+      cursor:pointer;
+      overflow:hidden;
+      position:relative;
+      z-index:4;
+      background-size:cover;
+      background-position:center;
+    }
+
+    .profile-name{
+      margin-top:10px;
+      text-align:center;
+      font-weight:900;
+      font-size:24px;
+      letter-spacing:.2px;
+    }
+    .profile-role{
+      margin-top:6px;
+      text-align:center;
+      font-weight:700;
+      font-size:13px;
+      color: rgba(31,42,68,.55);
+    }
+
+    .pseg{
+      margin:14px 18px 12px;
+      background: rgba(255,255,255,.78);
+      border:1px solid rgba(31,42,68,.10);
+      border-radius:999px;
+      padding:6px;
+      box-shadow: 0 12px 24px rgba(20,45,90,.10);
+      display:flex;
+      gap:6px;
+    }
+    .pseg button{
+      flex:1;
+      border:0;
+      background:transparent;
+      border-radius:999px;
+      padding:10px 10px;
+      font-family:inherit;
+      font-weight:900;
+      font-size:13px;
+      color: rgba(31,42,68,.55);
+      cursor:pointer;
+    }
+    .pseg button.active{
+      background: rgba(124,58,237,.14);
+      color: rgba(88,28,135,1);
+      box-shadow: 0 12px 26px rgba(124,58,237,.12);
+    }
+
+    .social-row{
+      display:flex;
+      justify-content:center;
+      gap:14px;
+      margin:8px 0 10px;
+    }
+    .soc-btn{
+      width:54px;
+      height:54px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.85);
+      background: rgba(255,255,255,.85);
+      box-shadow: 0 16px 30px rgba(20,45,90,.12);
+      display:grid;
+      place-items:center;
+      color: rgba(31,42,68,.62);
+      cursor:pointer;
+      font-size:18px;
+    }
+    .soc-btn:active{ transform: translateY(1px); }
+
+    .profile-hint{
+      margin:6px 18px 0;
+      text-align:center;
+      font-size:12px;
+      font-weight:700;
+      color: rgba(31,42,68,.50);
+      line-height:1.35;
+    }
+
+    .profile-actions{
+      margin:12px 18px 0;
+      display:flex;
+      gap:10px;
+    }
+    .profile-actions .btn{
+      border-radius:18px;
+      padding:12px 12px;
+    }
+
+    .tapimg{
+      cursor: pointer;
+      position: relative;
+    }
+    .tapimg::after{
+      content: "แตะเพื่อดูรูปใหญ่";
+      position:absolute;
+      right: 10px;
+      bottom: 10px;
+      font-size: 11px;
+      font-weight: 900;
+      color: rgba(255,255,255,.95);
+      background: rgba(0,0,0,.35);
+      border: 1px solid rgba(255,255,255,.18);
+      padding: 6px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
+
+    input[type="file"]{ display:none; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="phone" id="phone">
+      <div class="app is-login" id="app">
+
+        <!-- LOGIN SCREEN -->
+        <button class="refresh" id="btnReset" title="รีเซ็ตเดโม"><i class="fa-solid fa-rotate-right"></i></button>
+
+        <div class="login-wrap" id="screenLogin">
+          <div class="login-hero"></div>
+
+          <div class="login-card">
+            <div class="login-top">
+              <div class="login-brand">
+                <div class="logo2"><i class="fa-solid fa-building-user fa-lg"></i></div>
+              </div>
+              <p class="login-title">SVC Dormitory</p>
+              <p class="login-sub">ระบบจองหอพัก วิทยาลัยอาชีวศึกษาสายบุรี</p>
+            </div>
+
+            <div class="login-body">
+              <div class="segment" style="margin:0 auto 12px; max-width: 320px;">
+                <button class="seg-btn active" id="roleUserBtn"><i class="fa-solid fa-user"></i> ผู้ใช้</button>
+                <button class="seg-btn" id="roleStaffBtn"><i class="fa-solid fa-user-gear"></i> เจ้าหน้าที่</button>
+              </div>
+
+              <div class="field" style="margin: 10px auto; max-width: 320px;">
+                <i class="fa-regular fa-envelope"></i>
+                <input id="loginEmail" type="text" placeholder="Email / Username" autocomplete="username"/>
+              </div>
+
+              <div class="field" style="margin: 10px auto; max-width: 320px;">
+                <i class="fa-solid fa-lock"></i>
+                <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password"/>
+              </div>
+
+              <div class="center tiny" style="margin: 8px 0 12px;">
+                <span class="link" id="forgotBtn">ลืมรหัสผ่าน?</span>
+              </div>
+
+              <div style="max-width:320px; margin: 0 auto;">
+                <button class="btn btn-primary" id="loginBtn"><span>เข้าสู่ระบบ</span> <i class="fa-solid fa-arrow-right"></i></button>
+
+                <div class="login-actions">
+                  <span class="muted" style="font-weight:700;">ยังไม่มีบัญชี?</span>
+                  <span class="link" id="registerBtn">สมัครสมาชิก</span>
+                </div>
+
+                <div class="center tiny" style="margin-top:10px;">
+                  <span class="link" id="backBtn">ย้อนกลับ</span>
+                </div>
+
+                <div class="hint" id="demoHint">
+              
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TOP BAR -->
+        <div class="topbar" id="topbar">
+          <div class="topbar-row">
+            <div class="brand">
+              <div class="logo"><i class="fa-solid fa-building-user"></i></div>
+              <div style="min-width:0">
+                <h1 id="topTitle">SVC Dormitory</h1>
+                <p id="topSub">ยินดีต้อนรับ</p>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="icon-btn" id="btnBell" title="แจ้งเตือน">
+                <i class="fa-regular fa-bell"></i>
+                <span class="nbadge" id="bellBadge"></span>
+              </button>
+              <button class="icon-btn" id="btnProfile" title="โปรไฟล์"><i class="fa-regular fa-user"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="content" id="content">
+
+          <!-- USER: HOME -->
+          <section class="screen active" id="u-home">
+            <div class="search" style="margin-bottom:10px;">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input id="uSearch" placeholder="ค้นหาห้องพัก / อาคาร / ชั้น..." />
+              <span class="pill" id="uFilter">ตัวกรอง</span>
+            </div>
+
+            <div class="card" style="margin-bottom:10px;">
+              <div class="row" style="align-items:center;">
+                <div class="col">
+                  <div class="tiny muted">สถานะการพักอาศัย</div>
+                  <div style="font-weight:900; font-size:16px;" id="uStayLabel">ยังไม่ได้จองห้อง</div>
+                  <div class="tiny muted" id="uStaySub">เริ่มต้นเลือกห้องที่ต้องการและส่งคำขอ</div>
+                </div>
+                <span class="badge b-info" id="uStatusBadge"><i class="fa-solid fa-circle-info"></i> ว่าง</span>
+              </div>
+            </div>
+
+            <div class="grid" style="margin-bottom:10px;">
+              <div class="qa qa-tone-blue" data-go="u-rooms">
+                <div class="ic"><i class="fa-solid fa-bed"></i></div>
+                <h3>ดูห้องพัก</h3>
+                <p>ดูห้องว่าง/ถูกจอง/ปิดปรับปรุง</p>
+              </div>
+
+              <div class="qa qa-tone-purple" data-go="u-requests">
+                <div class="ic"><i class="fa-solid fa-clipboard-check"></i></div>
+                <h3>คำขอของฉัน</h3>
+                <p>จอง/แจ้งซ่อม/ย้ายออก</p>
+              </div>
+
+              <div class="qa qa-tone-green" data-open="repair">
+                <div class="ic"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                <h3>แจ้งซ่อม</h3>
+                <p>ผูกกับ “ห้องของคุณ” หลังอนุมัติ</p>
+              </div>
+
+              <div class="qa qa-tone-amber" data-open="moveout">
+                <div class="ic"><i class="fa-solid fa-right-from-bracket"></i></div>
+                <h3>ขอย้ายห้อง</h3>
+                <p>ย้ายออก/ปลดล็อกเพื่อจองห้องใหม่</p>
+              </div>
+            </div>
+
+            <div class="title">ห้องพักแนะนำ</div>
+            <div class="cards-grid" id="uFeaturedRooms"></div>
+          </section>
+
+        <!-- USER: ROOMS -->
+<section class="screen" id="u-rooms">
+  <div class="card" style="margin-bottom:10px;">
+    <div class="row" style="align-items:center;">
+      <div class="col">
+        <div class="tiny muted">ค้นหาและตัวกรอง</div>
+
+        <div class="search" style="margin-top:10px; margin-bottom:10px;">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input id="uRoomsSearch" placeholder="พิมพ์รหัสห้อง / อาคาร / ชั้น / หมายเหตุ..." />
+          <span class="pill" id="clearRoomSearchBtn">ล้าง</span>
+        </div>
+
+        <div class="row" style="margin-top:10px; flex-wrap:wrap;">
+          <span class="pill active" data-filter="all">ทั้งหมด</span>
+          <span class="pill" data-filter="A">อาคาร A</span>
+          <span class="pill" data-filter="B">อาคาร B</span>
+          <span class="pill" data-filter="available">ว่าง</span>
+          <span class="pill" data-filter="female">หญิง</span>
+          <span class="pill" data-filter="male">ชาย</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="title">รายการห้องพัก</div>
+  <div class="list" id="uRoomsList"></div>
+</section>
+
+          <!-- USER: REQUESTS -->
+          <section class="screen" id="u-requests">
+            <div class="segment" style="margin-bottom:10px;">
+              <button class="seg-btn active" data-reqtab="booking"><i class="fa-solid fa-file-signature"></i> จองห้อง</button>
+              <button class="seg-btn" data-reqtab="repair"><i class="fa-solid fa-screwdriver-wrench"></i> แจ้งซ่อม</button>
+              <button class="seg-btn" data-reqtab="moveout"><i class="fa-solid fa-right-from-bracket"></i> ย้ายออก</button>
+            </div>
+
+            <div class="title">รายการคำขอ</div>
+            <div class="list" id="uReqList"></div>
+          </section>
+
+          <!-- USER: PROFILE -->
+          <section class="screen" id="u-profile">
+            <div class="profile-header">
+              <button class="pbtn" id="profileBack" title="กลับ"><i class="fa-solid fa-arrow-left"></i></button>
+
+              <div class="ptitles">
+                <div class="ptitle">โปรไฟล์</div>
+                <div class="psub">Profile card style</div>
+              </div>
+
+              <button class="pbtn" id="profileTools" title="จัดการโปรไฟล์">
+                <div class="ptool-stack">
+                  <i class="fa-solid fa-rotate-right"></i>
+                  <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                </div>
+              </button>
+            </div>
+
+            <div class="profile-card">
+              <div class="profile-cover" id="profileCover">
+                <button class="cover-plus" id="coverAddBtn" title="อัปโหลดรูปปก"><i class="fa-solid fa-plus"></i></button>
+              </div>
+
+              <div class="avatar-wrap">
+                <div class="avatar-ring">
+                  <div class="avatar" id="profileAvatar" title="อัปโหลดรูปโปรไฟล์">
+                    <i class="fa-regular fa-user fa-xl"></i>
+                  </div>
+                </div>
+              </div>
+
+              <div class="profile-name" id="profileNameText">นักเรียน SVC</div>
+              <div class="profile-role">Dorm Resident • จอง/แจ้งซ่อม/ย้าย-ออก</div>
+
+              <div class="pseg" id="profileSeg">
+                <button class="active" data-ptab="booking">รายการจอง</button>
+                <button data-ptab="repair">แจ้งซ่อม</button>
+                <button data-ptab="moveout">ย้าย/ออก</button>
+              </div>
+
+              <div class="social-row">
+                <button class="soc-btn" id="socIG" title="Instagram"><i class="fa-brands fa-instagram"></i></button>
+                <button class="soc-btn" id="socX" title="X"><i class="fa-brands fa-x-twitter"></i></button>
+                <button class="soc-btn" id="socAt" title="Contact"><i class="fa-solid fa-at"></i></button>
+              </div>
+
+              <div class="profile-hint">
+                แตะที่ <b>รูปโปรไฟล์</b> หรือปุ่ม <b>+</b> เพื่ออัปโหลดรูป (บันทึกไว้ในเบราว์เซอร์)
+              </div>
+
+              <div class="profile-actions">
+                <button class="btn btn-soft col" id="saveProfileBtn"><i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูล</button>
+                <button class="btn btn-danger col" id="logoutBtn"><i class="fa-solid fa-arrow-right-from-bracket"></i> ออกจากระบบ</button>
+              </div>
+            </div>
+
+            <div style="height:12px"></div>
+
+            <div class="card">
+              <div class="tiny muted" style="margin-bottom:8px;"></div>
+              <div class="field" style="margin-bottom:10px;">
+                <i class="fa-regular fa-id-card"></i>
+                <input id="uStudentId" placeholder="รหัสนักศึกษา" value="">
+              </div>
+              <div class="field">
+                <i class="fa-solid fa-phone"></i>
+                <input id="uPhone" placeholder="เบอร์โทร" value="">
+              </div>
+            </div>
+          </section>
+
+          <!-- STAFF: DASHBOARD -->
+          <section class="screen" id="s-dashboard">
+            <div class="dashbar">
+              <div class="dashhead">
+                <div class="left">
+                  <div class="dashic"><i class="fa-solid fa-building"></i></div>
+                  <div style="min-width:0;">
+                    <h2>จัดการห้อง</h2>
+                    <div class="sub">เพิ่ม/แก้ไข/ปิดปรับปรุง • ห้องพร้อมรูปภาพ</div>
+                  </div>
+                </div>
+                <div class="dashactions">
+                  <button class="icon-btn" id="sReload" title="รีเฟรช"><i class="fa-solid fa-rotate"></i></button>
+                </div>
+              </div>
+
+              <div class="search" style="margin-bottom:10px;">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="sSearch" placeholder="Search rooms..." />
+                <span class="pill" id="sFiltersBtn">Filters</span>
+              </div>
+
+              <div class="dashtools">
+                <button class="btn btn-primary col" id="addRoomBtn"><i class="fa-solid fa-plus"></i> เพิ่มห้องพัก</button>
+                <button class="btn btn-soft col" id="exportBtn"><i class="fa-solid fa-file-arrow-down"></i> รายงาน</button>
+              </div>
+            </div>
+
+            <div class="title">Rooms</div>
+            <div class="cards-grid" id="sDashGrid"></div>
+
+            <div style="height:10px"></div>
+
+            <div class="title">งานรอดำเนินการ</div>
+            <div class="list" id="sRecent"></div>
+          </section>
+
+          <!-- STAFF: ROOMS -->
+          <section class="screen" id="s-rooms">
+            <div class="row" style="margin-bottom:10px;">
+              <button class="btn btn-primary col" id="addRoomBtn2"><i class="fa-solid fa-plus"></i> เพิ่มห้องพัก</button>
+              <button class="btn btn-soft col" id="exportBtn2"><i class="fa-solid fa-file-arrow-down"></i> รายงาน</button>
+            </div>
+            <div class="title">รายการห้องทั้งหมด</div>
+            <div class="list" id="sRoomsList"></div>
+          </section>
+
+          <!-- STAFF: APPROVALS -->
+          <section class="screen" id="s-approvals">
+            <div class="segment" style="margin-bottom:10px;">
+              <button class="seg-btn active" data-stab="booking"><i class="fa-solid fa-file-signature"></i> จองห้อง</button>
+              <button class="seg-btn" data-stab="repair"><i class="fa-solid fa-screwdriver-wrench"></i> แจ้งซ่อม</button>
+              <button class="seg-btn" data-stab="moveout"><i class="fa-solid fa-right-from-bracket"></i> ย้ายออก</button>
+            </div>
+
+            <div class="title">รายการรอดำเนินการ</div>
+            <div class="list" id="sApprovalsList"></div>
+          </section>
+
+          <!-- STAFF: MORE -->
+          <section class="screen" id="s-more">
+            <div class="card">
+              <div class="title" style="margin-top:0;">เมนูเพิ่มเติม</div>
+
+              <div class="list">
+                <div class="item" id="residentStudentsBtn">
+                  <div class="thumb"><i class="fa-solid fa-user-group"></i></div>
+                  <div class="col">
+                    <h4>ข้อมูลนักเรียนเข้าพัก</h4>
+                    <div class="meta">ดูรายชื่อ/รหัสนักศึกษา/เบอร์โทร/ห้องพัก</div>
+                  </div>
+                  <span class="badge b-good"><i class="fa-solid fa-bed"></i> เข้าพัก</span>
+                </div>
+
+                <div class="item" id="manageUsersBtn">
+                  <div class="thumb"><i class="fa-solid fa-users"></i></div>
+                  <div class="col">
+                    <h4>จัดการผู้ใช้</h4>
+                    <div class="meta">ดูรายชื่อผู้ใช้ • รีเซ็ตรหัสผ่าน </div>
+                  </div>
+                  <span class="badge b-info"><i class="fa-solid fa-chevron-right"></i></span>
+                </div>
+
+                <div class="item" id="settingsBtn">
+                  <div class="thumb"><i class="fa-solid fa-gear"></i></div>
+                  <div class="col">
+                    <h4>ตั้งค่า</h4>
+                    <div class="meta">นโยบายการอนุมัติ • ค่าใช้จ่าย </div>
+                  </div>
+                  <span class="badge b-info"><i class="fa-solid fa-chevron-right"></i></span>
+                </div>
+
+                <div class="item" id="logoutStaffBtn">
+                  <div class="thumb"><i class="fa-solid fa-arrow-right-from-bracket"></i></div>
+                  <div class="col">
+                    <h4>ออกจากระบบ</h4>
+                    <div class="meta">กลับไปหน้าเข้าสู่ระบบ</div>
+                  </div>
+                  <span class="badge b-bad"><i class="fa-solid fa-door-open"></i> ออก</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- BOTTOM NAV -->
+        <div class="bottom">
+          <nav class="nav" id="navUser">
+            <a href="#" data-go="u-home" class="active"><i class="fa-solid fa-house"></i><span>หน้าแรก</span></a>
+            <a href="#" data-go="u-rooms"><i class="fa-solid fa-bed"></i><span>ห้องพัก</span></a>
+            <a href="#" data-go="u-requests"><i class="fa-solid fa-clipboard-check"></i><span>คำขอ</span></a>
+            <a href="#" data-go="u-profile"><i class="fa-solid fa-user"></i><span>โปรไฟล์</span></a>
+          </nav>
+
+          <nav class="nav" id="navStaff" style="display:none;">
+            <a href="#" data-go="s-dashboard" class="active"><i class="fa-solid fa-chart-simple"></i><span>แดชบอร์ด</span></a>
+            <a href="#" data-go="s-rooms"><i class="fa-solid fa-door-open"></i><span>ห้อง</span></a>
+            <a href="#" data-go="s-approvals"><i class="fa-solid fa-clipboard-check"></i><span>อนุมัติ</span></a>
+            <a href="#" data-go="s-more"><i class="fa-solid fa-ellipsis"></i><span>อื่นๆ</span></a>
+          </nav>
+        </div>
+
+        <!-- OVERLAY / SHEET -->
+        <div class="overlay" id="overlay">
+          <div class="sheet" id="sheet">
+            <div class="handle"></div>
+            <div id="sheetBody"></div>
+          </div>
+        </div>
+
+        <!-- IMAGE VIEWER -->
+        <div class="img-overlay" id="imgOverlay" aria-hidden="true">
+          <div class="img-box">
+            <div class="img-top">
+              <div id="imgTitle">รูปห้อง</div>
+              <button class="img-close" id="imgCloseBtn" title="ปิด"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="img-body">
+              <img id="imgViewer" alt="preview"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hidden file inputs -->
+<input type="file" id="roomImageInput" accept="image/*">
+<input type="file" id="avatarInput" accept="image/*">
+<input type="file" id="coverInput" accept="image/*">
+<input type="file" id="bookingSlipInput" accept="image/*">
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (q, el=document) => el.querySelector(q);
+    const $$ = (q, el=document) => [...el.querySelectorAll(q)];
+    const fmt = (n) => new Intl.NumberFormat('th-TH').format(n);
+    
+    function defaultProfileForEmail(email="demo@svc"){
+      if(email === "demo2@svc"){
+        return {
+          name:"นักเรียน SVC 2",
+          email:"demo2@svc",
+          studentId:"",
+          phone:"",
+          avatarDataUrl:"",
+          coverDataUrl:""
+        };
+      }
+      if(email === "admin@svc"){
+        return {
+          name:"เจ้าหน้าที่หอพัก",
+          email:"admin@svc",
+          studentId:"",
+          phone:"",
+          avatarDataUrl:"",
+          coverDataUrl:""
+        };
+      }
+      return {
+        name:"นักเรียน SVC",
+        email: email || "demo@svc",
+        studentId:"",
+        phone:"",
+        avatarDataUrl:"",
+        coverDataUrl:""
+      };
+    }
+    
+    function defaultAccounts(){
+      return {
+        "demo@svc":  { email:"demo@svc",  password:"1234", role:"user",  name:"นักเรียน SVC", builtin:true },
+        "demo2@svc": { email:"demo2@svc", password:"1234", role:"user",  name:"นักเรียน SVC 2", builtin:true },
+        "admin@svc": { email:"admin@svc", password:"1234", role:"staff", name:"เจ้าหน้าที่หอพัก", builtin:true }
+      };
+    }
+    
+    const state = {
+      role:"user",
+      user: defaultProfileForEmail("demo@svc"),
+    
+      userProfiles: {
+        "demo@svc": defaultProfileForEmail("demo@svc"),
+        "demo2@svc": defaultProfileForEmail("demo2@svc"),
+        "admin@svc": defaultProfileForEmail("admin@svc")
+      },
+    
+      accounts: defaultAccounts(),
+    
+      rooms: [
+        {
+          id:"A-101", building:"A", floor:1, type:"หญิง", beds:4, price:1200,
+          status:"available", note:"ใกล้ห้องน้ำ",
+          imageDataUrl:"", reservedBy:"", reservedAt:"", occupiedBy:"", occupiedAt:""
+        },
+        {
+          id:"A-203", building:"A", floor:2, type:"ชาย", beds:4, price:1200,
+          status:"available", note:"วิวสนาม",
+          imageDataUrl:"", reservedBy:"", reservedAt:"", occupiedBy:"", occupiedAt:""
+        },
+        {
+          id:"A-305", building:"A", floor:3, type:"หญิง", beds:6, price:1000,
+          status:"occupied", note:"มีผู้อยู่อาศัย",
+          imageDataUrl:"", reservedBy:"", reservedAt:"", occupiedBy:"other@svc", occupiedAt:"2026-03-01"
+        },
+        {
+          id:"B-110", building:"B", floor:1, type:"ชาย", beds:6, price:1000,
+          status:"available", note:"เงียบ",
+          imageDataUrl:"", reservedBy:"", reservedAt:"", occupiedBy:"", occupiedAt:""
+        },
+        {
+          id:"B-209", building:"B", floor:2, type:"หญิง", beds:4, price:1300,
+          status:"maintenance", note:"ปิดปรับปรุง",
+          imageDataUrl:"", reservedBy:"", reservedAt:"", occupiedBy:"", occupiedAt:""
+        },
+      ],
+    
+      bookings: [],
+      repairs: [],
+      moveouts: [],
+      notifications: [],
+      filters: { room:"all", roomSearch:"" },
+      activeReqTab:"booking",
+      activeStaffTab:"booking",
+      activeProfileTab:"booking",
+    };
+    
+    function ensureAccounts(){
+      state.accounts = Object.assign(defaultAccounts(), state.accounts || {});
+    }
+    function getAccount(email){
+      ensureAccounts();
+      const key = String(email || "").trim().toLowerCase();
+      return state.accounts[key] || null;
+    }
+    function saveAccount(acc){
+      ensureAccounts();
+      const key = String(acc.email || "").trim().toLowerCase();
+      if(!key) return;
+      state.accounts[key] = Object.assign({}, state.accounts[key] || {}, acc, { email:key });
+    }
+    
+    function ensureUserProfiles(){
+      state.userProfiles = Object.assign({
+        "demo@svc": defaultProfileForEmail("demo@svc"),
+        "demo2@svc": defaultProfileForEmail("demo2@svc"),
+        "admin@svc": defaultProfileForEmail("admin@svc")
+      }, state.userProfiles || {});
+    }
+    
+    function getStoredProfile(email){
+      ensureUserProfiles();
+      const key = String(email || "").trim().toLowerCase();
+      if(!key) return defaultProfileForEmail("demo@svc");
+      if(!state.userProfiles[key]){
+        const acc = getAccount(key);
+        const base = defaultProfileForEmail(key);
+        if(acc && acc.name) base.name = acc.name;
+        state.userProfiles[key] = base;
+      }
+      return state.userProfiles[key];
+    }
+    
+    function syncCurrentUserFromStore(email){
+      const key = String(email || state.user.email || "demo@svc").trim().toLowerCase();
+      const base = defaultProfileForEmail(key);
+      const saved = getStoredProfile(key);
+      const acc = getAccount(key);
+      const merged = Object.assign({}, base, saved, { email:key });
+      if(acc && acc.name && (!merged.name || merged.name === "นักเรียน SVC")){
+        merged.name = acc.name;
+      }
+      state.user = merged;
+    }
+    
+    function syncCurrentUserToStore(){
+      ensureUserProfiles();
+      const key = String(state.user.email || "").trim().toLowerCase();
+      if(!key) return;
+      state.userProfiles[key] = Object.assign({}, defaultProfileForEmail(key), state.user);
+      if(getAccount(key)){
+        saveAccount({
+          email:key,
+          name: state.user.name || getAccount(key).name
+        });
+      }
+    }
+    
+    function saveLocal(){
+      try{
+        syncCurrentUserToStore();
+        localStorage.setItem("svcDormDemo", JSON.stringify(state));
+      }catch(e){
+        toast("บันทึกไม่สำเร็จ (รูปใหญ่เกินไป) • ลองเลือกรูปที่เล็กลง");
+      }
+    }
+    function loadLocal(){
+      const raw = localStorage.getItem("svcDormDemo");
+      if(!raw){
+        ensureAccounts();
+        ensureUserProfiles();
+        state.filters = Object.assign({ room:"all", roomSearch:"" }, state.filters || {});
+        syncCurrentUserFromStore("demo@svc");
+        return;
+      }
+      try{
+        const obj = JSON.parse(raw);
+        Object.assign(state, obj);
+    
+        state.notifications = Array.isArray(state.notifications) ? state.notifications : [];
+        state.bookings = Array.isArray(state.bookings) ? state.bookings : [];
+        state.repairs = Array.isArray(state.repairs) ? state.repairs : [];
+        state.moveouts = Array.isArray(state.moveouts) ? state.moveouts : [];
+        state.rooms = Array.isArray(state.rooms) ? state.rooms : [];
+        state.filters = Object.assign({ room:"all", roomSearch:"" }, state.filters || {});
+    
+        ensureAccounts();
+        ensureUserProfiles();
+    
+        if(state.user && state.user.email){
+          state.userProfiles[state.user.email.toLowerCase()] = Object.assign(
+            {},
+            defaultProfileForEmail(state.user.email.toLowerCase()),
+            state.userProfiles[state.user.email.toLowerCase()] || {},
+            state.user
+          );
+        }
+    
+        syncCurrentUserFromStore((state.user && state.user.email) ? state.user.email : "demo@svc");
+      }catch(e){
+        ensureAccounts();
+        ensureUserProfiles();
+        state.filters = Object.assign({ room:"all", roomSearch:"" }, state.filters || {});
+        syncCurrentUserFromStore("demo@svc");
+      }
+    }
+    
+    function todayISO(){
+      const d = new Date();
+      const tz = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+      return tz.toISOString().slice(0,10);
+    }
+    function escapeHtml(s){
+      return String(s||"").replace(/[&<>"']/g, m => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[m]));
+    }
+    function stripHtml(s){ return String(s||"").replace(/<[^>]+>/g,""); }
+    function uid(prefix="NT"){
+      return prefix + "-" + Math.random().toString(16).slice(2,10).toUpperCase();
+    }
+    
+    let toastTimer=null;
+    function toast(msg){
+      let t = $("#_toast");
+      if(!t){
+        t = document.createElement("div");
+        t.id="_toast";
+        t.style.position="absolute";
+        t.style.left="18px";
+        t.style.right="18px";
+        t.style.bottom="98px";
+        t.style.zIndex="20";
+        t.style.background="rgba(10,45,105,.92)";
+        t.style.color="#fff";
+        t.style.padding="12px 14px";
+        t.style.borderRadius="18px";
+        t.style.boxShadow="0 18px 40px rgba(20,45,90,.22)";
+        t.style.border="1px solid rgba(255,255,255,.10)";
+        t.style.fontWeight="900";
+        t.style.fontSize="13px";
+        t.style.textAlign="center";
+        $("#app").appendChild(t);
+      }
+      t.innerHTML = msg;
+      t.style.display="block";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=> t.style.display="none", 2200);
+    }
+    
+    function addNotification(to, title, detail){
+      state.notifications.unshift({
+        id: uid("NF"),
+        to,
+        title,
+        detail,
+        timeISO: new Date().toISOString(),
+        read: false
+      });
+      saveLocal();
+      updateBellBadges();
+    }
+    function getNotifsForCurrent(){
+      const role = state.role;
+      const email = state.user.email;
+      if(role==="staff") return state.notifications.filter(n => n.to==="staff");
+      return state.notifications.filter(n => n.to===email);
+    }
+    function getUnreadCountForCurrent(){
+      return getNotifsForCurrent().filter(n => !n.read).length;
+    }
+    function markAllReadForCurrent(){
+      const role = state.role;
+      const email = state.user.email;
+      state.notifications.forEach(n=>{
+        if(role==="staff"){
+          if(n.to==="staff") n.read = true;
+        }else{
+          if(n.to===email) n.read = true;
+        }
+      });
+      saveLocal();
+      updateBellBadges();
+    }
+    function updateBellBadges(){
+      const c = getUnreadCountForCurrent();
+      const els = [$("#bellBadge"), $("#sBellBadge")].filter(Boolean);
+      els.forEach(el=>{
+        if(c>0){
+          el.textContent = c>99 ? "99+" : String(c);
+          el.classList.add("show");
+        }else{
+          el.textContent = "";
+          el.classList.remove("show");
+        }
+      });
+    }
+    
+    function getActiveBooking(email){
+      return (state.bookings||[])
+        .filter(b=>b.user===email && (b.status==="pending" || b.status==="approved"))
+        .sort((a,b)=> String(b.createdAt||"").localeCompare(String(a.createdAt||"")))[0] || null;
+    }
+    function getApprovedBooking(email){
+      return (state.bookings||[])
+        .filter(b=>b.user===email && b.status==="approved")
+        .sort((a,b)=> String(b.createdAt||"").localeCompare(String(a.createdAt||"")))[0] || null;
+    }
+    function getPendingBooking(email){
+      return (state.bookings||[])
+        .filter(b=>b.user===email && b.status==="pending")
+        .sort((a,b)=> String(b.createdAt||"").localeCompare(String(a.createdAt||"")))[0] || null;
+    }
+    function getPendingMoveout(email){
+      return (state.moveouts||[])
+        .filter(m=>m.user===email && m.status==="pending")
+        .sort((a,b)=> String(b.date||"").localeCompare(String(a.date||"")))[0] || null;
+    }
+    
+    function roomStatusForViewer(room, viewerEmail){
+      if(room.status==="maintenance") return { cls:"b-bad",  icon:"fa-triangle-exclamation", text:"ปิดปรับปรุง" };
+      if(room.status==="occupied"){
+        if(room.occupiedBy && room.occupiedBy===viewerEmail) return { cls:"b-good", icon:"fa-circle-check", text:"ห้องของคุณ" };
+        return { cls:"b-warn", icon:"fa-user", text:"มีผู้อยู่อาศัย" };
+      }
+      if(room.status==="reserved"){
+        if(room.reservedBy===viewerEmail) return { cls:"b-warn", icon:"fa-hourglass-half", text:"คุณจองไว้" };
+        return { cls:"b-warn", icon:"fa-lock", text:"ถูกจองแล้ว" };
+      }
+      return { cls:"b-good", icon:"fa-circle-check", text:"ว่าง" };
+    }
+    
+    function canUserBookRoom(room, email){
+      const active = getActiveBooking(email);
+      const pendingMoveout = getPendingMoveout(email);
+    
+      if(active && active.room !== room.id){
+        return { ok:false, reason:`คุณมี${active.status==="pending"?"คำขอ":"ห้อง"} ${active.room} อยู่แล้ว` };
+      }
+      if(pendingMoveout){
+        return { ok:false, reason:"คุณมีคำขอย้ายออก (รออนุมัติ)" };
+      }
+      if(room.status==="maintenance") return { ok:false, reason:"ห้องปิดปรับปรุง" };
+      if(room.status==="occupied") return { ok:false, reason:"ห้องมีผู้อยู่อาศัย" };
+      if(room.status==="reserved" && room.reservedBy!==email) return { ok:false, reason:"ห้องถูกจองแล้ว" };
+      if(room.status==="reserved" && room.reservedBy===email) return { ok:false, reason:"คุณจองห้องนี้ไว้แล้ว" };
+    
+      return { ok:true, reason:"" };
+    }
+    
+    function reserveRoomForBooking(roomId, email){
+      const r = state.rooms.find(x=>x.id===roomId);
+      if(!r) return false;
+      r.status = "reserved";
+      r.reservedBy = email;
+      r.reservedAt = todayISO();
+      return true;
+    }
+    function releaseReservation(roomId, email){
+      const r = state.rooms.find(x=>x.id===roomId);
+      if(!r) return false;
+      if(r.status==="reserved" && r.reservedBy===email){
+        r.status = "available";
+        r.reservedBy = "";
+        r.reservedAt = "";
+        return true;
+      }
+      return false;
+    }
+    function occupyRoom(roomId, email){
+      const r = state.rooms.find(x=>x.id===roomId);
+      if(!r) return false;
+      r.status = "occupied";
+      r.occupiedBy = email;
+      r.occupiedAt = todayISO();
+      r.reservedBy = "";
+      r.reservedAt = "";
+      return true;
+    }
+    function releaseOccupied(roomId, email){
+      const r = state.rooms.find(x=>x.id===roomId);
+      if(!r) return false;
+      if(r.status==="occupied" && r.occupiedBy===email){
+        r.status = "available";
+        r.occupiedBy = "";
+        r.occupiedAt = "";
+        return true;
+      }
+      return false;
+    }
+    
+    function getResidentStudents(){
+      return (state.rooms || [])
+        .filter(r => r.status === "occupied" && r.occupiedBy)
+        .map(room => {
+          const profile = getStoredProfile(room.occupiedBy);
+          return {
+            email: room.occupiedBy,
+            room,
+            profile,
+            approvedBooking: getApprovedBooking(room.occupiedBy)
+          };
+        })
+        .sort((a,b)=> String(a.room.id).localeCompare(String(b.room.id)));
+    }
+    
+    function getRoomDeleteBlockers(roomId){
+      const blockers = [];
+      const room = state.rooms.find(r=>r.id===roomId);
+      if(!room) return ["ไม่พบห้องนี้"];
+    
+      if(room.status==="occupied" || room.occupiedBy) blockers.push("ห้องนี้มีผู้อยู่อาศัยอยู่");
+      if(room.status==="reserved" || room.reservedBy) blockers.push("ห้องนี้มีการจองค้างอยู่");
+      if(state.bookings.some(b=>b.room===roomId && (b.status==="pending" || b.status==="approved"))){
+        blockers.push("มีรายการจองที่ยังไม่สิ้นสุด");
+      }
+      if(state.repairs.some(r=>r.room===roomId && r.status!=="done")){
+        blockers.push("มีงานแจ้งซ่อมค้างอยู่");
+      }
+      if(state.moveouts.some(m=>m.room===roomId && m.status==="pending")){
+        blockers.push("มีคำขอย้ายออกรออนุมัติ");
+      }
+      return [...new Set(blockers)];
+    }
+    function deleteRoomById(roomId){
+      state.rooms = state.rooms.filter(r => r.id !== roomId);
+    }
+    
+    function getManagedUsers(){
+      ensureAccounts();
+      return Object.values(state.accounts)
+        .filter(acc => acc.role === "user")
+        .sort((a,b)=>{
+          if(Boolean(a.builtin) !== Boolean(b.builtin)) return a.builtin ? -1 : 1;
+          return String(a.email||"").localeCompare(String(b.email||""));
+        });
+    }
+    function getUserDeleteBlockers(email){
+      const blockers = [];
+      if(state.rooms.some(r => r.occupiedBy === email)) blockers.push("ผู้ใช้นี้ยังมีห้องพักที่เข้าพักอยู่");
+      if(state.rooms.some(r => r.reservedBy === email)) blockers.push("ผู้ใช้นี้ยังมีห้องที่จองค้างอยู่");
+      if(state.bookings.some(b => b.user === email && (b.status==="pending" || b.status==="approved"))){
+        blockers.push("ยังมีคำขอจองที่ยังไม่สิ้นสุด");
+      }
+      if(state.repairs.some(r => r.user === email && r.status !== "done")){
+        blockers.push("ยังมีงานแจ้งซ่อมค้างอยู่");
+      }
+      if(state.moveouts.some(m => m.user === email && m.status === "pending")){
+        blockers.push("ยังมีคำขอย้ายออกรออนุมัติ");
+      }
+      return [...new Set(blockers)];
+    }
+    function deleteUserAccount(email){
+      state.rooms.forEach(room=>{
+        if(room.reservedBy === email){
+          room.status = "available";
+          room.reservedBy = "";
+          room.reservedAt = "";
+        }
+        if(room.occupiedBy === email){
+          room.status = "available";
+          room.occupiedBy = "";
+          room.occupiedAt = "";
+        }
+      });
+      state.bookings = state.bookings.filter(b => b.user !== email);
+      state.repairs = state.repairs.filter(r => r.user !== email);
+      state.moveouts = state.moveouts.filter(m => m.user !== email);
+      state.notifications = state.notifications.filter(n => n.to !== email);
+      delete state.accounts[email];
+      delete state.userProfiles[email];
+    }
+    
+    function setRoomSearch(value){
+      state.filters.roomSearch = String(value || "");
+      const a = $("#uSearch");
+      const b = $("#uRoomsSearch");
+      if(a && a.value !== state.filters.roomSearch) a.value = state.filters.roomSearch;
+      if(b && b.value !== state.filters.roomSearch) b.value = state.filters.roomSearch;
+      saveLocal();
+    }
+    
+    async function readImage(file, maxWidth=1400, quality=0.86){
+      if(!file || !file.type.startsWith("image/")) throw new Error("Not image");
+    
+      const dataUrl = await new Promise((resolve, reject)=>{
+        const reader = new FileReader();
+        reader.onload = ()=> resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    
+      const img = await new Promise((resolve, reject)=>{
+        const im = new Image();
+        im.onload = ()=> resolve(im);
+        im.onerror = reject;
+        im.src = dataUrl;
+      });
+    
+      const scale = Math.min(1, maxWidth / img.width);
+      const w = Math.round(img.width * scale);
+      const h = Math.round(img.height * scale);
+    
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+    
+      return canvas.toDataURL("image/jpeg", quality);
+    }
+    
+    function openImageViewer(src, title="รูป"){
+      if(!src) return;
+      $("#imgTitle").textContent = title;
+      $("#imgViewer").src = src;
+      $("#imgOverlay").classList.add("show");
+    }
+    function closeImageViewer(){
+      $("#imgOverlay").classList.remove("show");
+      $("#imgViewer").src = "";
+    }
+    
+    let roomImagePickCtx = null;
+    const roomImageInput = $("#roomImageInput");
+    roomImageInput.addEventListener("change", async (e)=>{
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if(!file || !roomImagePickCtx) return;
+      try{
+        const dataUrl = await readImage(file, 1400, 0.86);
+        roomImagePickCtx.onPicked(dataUrl);
+      }catch(err){
+        toast("อัปโหลดรูปห้องไม่สำเร็จ");
+      }finally{
+        roomImagePickCtx = null;
+      }
+    });
+    function pickRoomImage(onPicked){
+      roomImagePickCtx = { onPicked };
+      roomImageInput.click();
+    }
+    
+    let bookingSlipPickCtx = null;
+    const bookingSlipInput = $("#bookingSlipInput");
+    bookingSlipInput.addEventListener("change", async (e)=>{
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if(!file || !bookingSlipPickCtx) return;
+      try{
+        const dataUrl = await readImage(file, 1400, 0.86);
+        bookingSlipPickCtx.onPicked(dataUrl);
+      }catch(err){
+        toast("อัปโหลดสลิปไม่สำเร็จ");
+      }finally{
+        bookingSlipPickCtx = null;
+      }
+    });
+    function pickBookingSlip(onPicked){
+      bookingSlipPickCtx = { onPicked };
+      bookingSlipInput.click();
+    }
+    
+    const avatarInput = $("#avatarInput");
+    const coverInput  = $("#coverInput");
+    
+    avatarInput.addEventListener("change", async (e)=>{
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if(!file) return;
+      try{
+        state.user.avatarDataUrl = await readImage(file, 700, 0.86);
+        syncCurrentUserToStore();
+        saveLocal();
+        renderUserProfileCard();
+        addNotification(state.user.email, "อัปเดตรูปโปรไฟล์", "บันทึกไว้ในเบราว์เซอร์แล้ว");
+        toast("อัปโหลดรูปโปรไฟล์แล้ว");
+      }catch(err){
+        toast("อัปโหลดรูปโปรไฟล์ไม่สำเร็จ");
+      }
+    });
+    coverInput.addEventListener("change", async (e)=>{
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if(!file) return;
+      try{
+        state.user.coverDataUrl = await readImage(file, 1600, 0.85);
+        syncCurrentUserToStore();
+        saveLocal();
+        renderUserProfileCard();
+        addNotification(state.user.email, "อัปเดตรูปปก", "บันทึกไว้ในเบราว์เซอร์แล้ว");
+        toast("อัปโหลดรูปปกแล้ว");
+      }catch(err){
+        toast("อัปโหลดรูปปกไม่สำเร็จ");
+      }
+    });
+    
+    function setTop(title, sub){
+      $("#topTitle").textContent = title;
+      $("#topSub").textContent = sub;
+    }
+    function setActiveNav(navEl, pageId){
+      $$("a", navEl).forEach(a => a.classList.toggle("active", a.dataset.go === pageId));
+    }
+    function updateTopbarVisibility(pageId){
+      if(state.role==="user" && pageId==="u-profile"){
+        $("#topbar").style.display = "none";
+      }else{
+        $("#topbar").style.display = "";
+      }
+    }
+    function showScreen(pageId){
+      $$(".screen").forEach(s => s.classList.remove("active"));
+      const el = $("#"+pageId);
+      if(el) el.classList.add("active");
+    
+      if(state.role === "user"){
+        setActiveNav($("#navUser"), pageId);
+      }else{
+        setActiveNav($("#navStaff"), pageId);
+      }
+    
+      updateTopbarVisibility(pageId);
+    
+      if(state.role === "user"){
+        if(pageId==="u-home") setTop("SVC Dormitory", "เลือกห้องพัก • ติดตามสถานะ • แจ้งซ่อม");
+        if(pageId==="u-rooms") setTop("ห้องพัก", "ดูสถานะห้องและค้นหาได้ทันที");
+        if(pageId==="u-requests") setTop("คำขอของฉัน", "จอง/แจ้งซ่อม/ย้ายออก");
+      }else{
+        if(pageId==="s-dashboard") setTop("แดชบอร์ดเจ้าหน้าที่", "รายการห้องแบบการ์ด + จัดการ");
+        if(pageId==="s-rooms") setTop("จัดการห้อง", "รายการทั้งหมด");
+        if(pageId==="s-approvals") setTop("อนุมัติคำขอ", "จองห้อง • แจ้งซ่อม • ย้ายออก");
+        if(pageId==="s-more") setTop("เมนูเจ้าหน้าที่", "ตั้งค่าและเครื่องมือ");
+      }
+    
+      renderAll();
+    }
+    
+    function closeSheet(){ $("#overlay").classList.remove("show"); }
+    
+    function statusBadge(status){
+      if(status==="pending") return { cls:"b-warn", html:`<i class="fa-regular fa-hourglass-half"></i> รออนุมัติ` };
+      if(status==="approved") return { cls:"b-good", html:`<i class="fa-solid fa-circle-check"></i> อนุมัติแล้ว` };
+      if(status==="rejected") return { cls:"b-bad", html:`<i class="fa-solid fa-circle-xmark"></i> ไม่ผ่าน` };
+      if(status==="cancelled") return { cls:"b-info", html:`<i class="fa-solid fa-ban"></i> ยกเลิก` };
+      if(status==="movedout") return { cls:"b-info", html:`<i class="fa-solid fa-right-from-bracket"></i> ย้ายออกแล้ว` };
+      return { cls:"b-info", html:`<i class="fa-solid fa-circle-info"></i> -` };
+    }
+    function repairBadge(status){
+      if(status==="open") return { cls:"b-warn", html:`<i class="fa-regular fa-clock"></i> รอดำเนินการ` };
+      if(status==="working") return { cls:"b-info", html:`<i class="fa-solid fa-hammer"></i> กำลังดำเนินการ` };
+      if(status==="done") return { cls:"b-good", html:`<i class="fa-solid fa-circle-check"></i> ดำเนินการแล้ว` };
+      return { cls:"b-info", html:`<i class="fa-solid fa-circle-info"></i> -` };
+    }
+    
+    function openSheet(type, payload=null){
+      const overlay = $("#overlay");
+      overlay.classList.add("show");
+      const body = $("#sheetBody");
+    
+      if(type==="registerForm"){
+        body.innerHTML = `
+          <h3><i class="fa-solid fa-user-plus"></i> สมัครสมาชิก</h3>
+    
+          <div class="field" style="margin-bottom:10px;">
+            <i class="fa-regular fa-user"></i>
+            <input id="regName" placeholder="ชื่อ-สกุล" />
+          </div>
+    
+          <div class="field" style="margin-bottom:10px;">
+            <i class="fa-regular fa-envelope"></i>
+            <input id="regEmail" type="email" placeholder="อีเมล" />
+          </div>
+    
+          <div class="field" style="margin-bottom:10px;">
+            <i class="fa-solid fa-id-card"></i>
+            <input id="regStudentId" placeholder="รหัสนักศึกษา (ถ้ามี)" />
+          </div>
+    
+          <div class="field" style="margin-bottom:10px;">
+            <i class="fa-solid fa-phone"></i>
+            <input id="regPhone" placeholder="เบอร์โทร" />
+          </div>
+    
+          <div class="field" style="margin-bottom:10px;">
+            <i class="fa-solid fa-lock"></i>
+            <input id="regPass" type="password" placeholder="รหัสผ่าน" />
+          </div>
+    
+          <div class="field" style="margin-bottom:10px;">
+            <i class="fa-solid fa-shield-halved"></i>
+            <input id="regPass2" type="password" placeholder="ยืนยันรหัสผ่าน" />
+          </div>
+    
+          <div class="tiny muted" style="margin-bottom:12px;">
+            สมัครได้เฉพาะบัญชีผู้ใช้ทั่วไป • บัญชีเจ้าหน้าที่ใช้สำหรับเดโมเท่านั้น
+          </div>
+    
+          <button class="btn btn-primary" id="submitRegisterBtn"><i class="fa-solid fa-check"></i> สมัครสมาชิก</button>
+          <div style="height:10px"></div>
+          <button class="btn btn-soft" id="closeSheetBtn"><i class="fa-solid fa-xmark"></i> ยกเลิก</button>
+        `;
+    
+        setTimeout(()=>{
+          $("#closeSheetBtn").onclick = closeSheet;
+    
+          $("#submitRegisterBtn").onclick = ()=>{
+            const name = ($("#regName").value || "").trim();
+            const email = ($("#regEmail").value || "").trim().toLowerCase();
+            const studentId = ($("#regStudentId").value || "").trim();
+            const phone = ($("#regPhone").value || "").trim();
+            const pass = ($("#regPass").value || "").trim();
+            const pass2 = ($("#regPass2").value || "").trim();
+    
+            if(!name){ toast("กรุณากรอกชื่อ-สกุล"); return; }
+            if(!email){ toast("กรุณากรอกอีเมล"); return; }
+            if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !email.endsWith("@svc")){
+              toast("รูปแบบอีเมลไม่ถูกต้อง");
+              return;
+            }
+            if(pass.length < 4){
+              toast("รหัสผ่านอย่างน้อย 4 ตัวอักษร");
+              return;
+            }
+            if(pass !== pass2){
+              toast("ยืนยันรหัสผ่านไม่ตรงกัน");
+              return;
+            }
+            if(getAccount(email)){
+              toast("อีเมลนี้ถูกใช้งานแล้ว");
+              return;
+            }
+    
+            saveAccount({
+              email,
+              password: pass,
+              role: "user",
+              name,
+              builtin: false
+            });
+    
+            state.userProfiles[email] = {
+              name,
+              email,
+              studentId,
+              phone,
+              avatarDataUrl:"",
+              coverDataUrl:""
+            };
+    
+            state.role = "user";
+            syncCurrentUserFromStore(email);
+            $("#roleUserBtn").classList.add("active");
+            $("#roleStaffBtn").classList.remove("active");
+    
+            saveLocal();
+            closeSheet();
+    
+            addNotification(email, "สมัครสมาชิกสำเร็จ", "ยินดีต้อนรับเข้าสู่ระบบหอพัก");
+            enterApp();
+            toast("สมัครสมาชิกสำเร็จ");
+          };
+        },0);
+        return;
+      }
+    
+      if(type==="notifications"){
+        const list = getNotifsForCurrent();
+        const unread = list.filter(n=>!n.read).length;
+    
+        body.innerHTML = `
+          <h3><i class="fa-regular fa-bell"></i> แจ้งเตือน</h3>
+          <div class="row" style="align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+            <span class="badge ${unread? "b-warn":"b-good"}">
+              <i class="fa-solid ${unread? "fa-circle-exclamation":"fa-circle-check"}"></i>
+              ${unread? `ยังไม่อ่าน ${unread} รายการ` : "อ่านครบแล้ว"}
+            </span>
+          </div>
+    
+          <div class="row" style="margin-bottom:10px;">
+            <button class="btn btn-soft col" id="markAllReadBtn"><i class="fa-solid fa-check-double"></i> ทำเครื่องหมายว่าอ่านแล้ว</button>
+            <button class="btn btn-soft col" id="closeSheetBtn"><i class="fa-solid fa-xmark"></i> ปิด</button>
+          </div>
+    
+          <div class="list" id="notifList"></div>
+        `;
+    
+        setTimeout(()=>{
+          $("#closeSheetBtn").onclick = closeSheet;
+          $("#markAllReadBtn").onclick = ()=>{
+            markAllReadForCurrent();
+            closeSheet();
+            toast("อัปเดตแล้ว");
+          };
+    
+          const box = $("#notifList");
+          if(!list.length){
+            box.innerHTML = `<div class="card center tiny muted" style="padding:18px;">ยังไม่มีแจ้งเตือน</div>`;
+          }else{
+            box.innerHTML = list.map(n=>{
+              const dt = new Date(n.timeISO);
+              const time = dt.toLocaleString("th-TH",{ dateStyle:"short", timeStyle:"short" });
+              return `
+                <div class="item" data-notif="${n.id}" style="${n.read ? "opacity:.75" : ""}">
+                  <div class="thumb"><i class="fa-regular fa-bell"></i></div>
+                  <div class="col">
+                    <h4>${escapeHtml(n.title)}</h4>
+                    <div class="meta">${escapeHtml(n.detail||"")}</div>
+                    <div class="meta">${escapeHtml(time)}</div>
+                  </div>
+                  <span class="badge ${n.read ? "b-good":"b-warn"}">
+                    <i class="fa-solid ${n.read ? "fa-check":"fa-circle"}"></i> ${n.read ? "อ่านแล้ว" : "ใหม่"}
+                  </span>
+                </div>
+              `;
+            }).join("");
+    
+            $$("[data-notif]").forEach(el=>{
+              el.onclick = ()=>{
+                const id = el.dataset.notif;
+                const n = state.notifications.find(x=>x.id===id);
+                if(n){
+                  n.read = true;
+                  saveLocal();
+                  updateBellBadges();
+                  el.style.opacity = ".75";
+                  el.querySelector(".badge").className = "badge b-good";
+                  el.querySelector(".badge").innerHTML = `<i class="fa-solid fa-check"></i> อ่านแล้ว`;
+                }
+              };
+            });
+          }
+        },0);
+    
+        return;
+      }
+    
+      if(type==="studentResidents"){
+        const residents = getResidentStudents();
+    
+        body.innerHTML = `
+          <h3><i class="fa-solid fa-user-group"></i> ข้อมูลนักเรียนเข้าพัก</h3>
+          <div class="row" style="align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+            <span class="badge b-good"><i class="fa-solid fa-bed"></i> เข้าพักแล้ว ${residents.length} คน</span>
+          </div>
+          <div class="list" id="residentList"></div>
+          <div style="height:10px"></div>
+          <button class="btn btn-soft" id="closeSheetBtn"><i class="fa-solid fa-xmark"></i> ปิด</button>
+        `;
+    
+        setTimeout(()=>{
+          $("#closeSheetBtn").onclick = closeSheet;
+          const box = $("#residentList");
+    
+          if(!residents.length){
+            box.innerHTML = `<div class="card center tiny muted" style="padding:18px;">ยังไม่มีนักเรียนที่เข้าพัก</div>`;
+            return;
+          }
+    
+          box.innerHTML = residents.map(item=>{
+            const p = item.profile || defaultProfileForEmail(item.email);
+            const thumbCls = p.avatarDataUrl ? "thumb has-img" : "thumb";
+            const thumbStyle = p.avatarDataUrl ? `style="background-image:url('${p.avatarDataUrl}')"` : "";
+    
+            return `
+              <div class="item">
+                <div class="${thumbCls}" ${thumbStyle}>${p.avatarDataUrl ? "" : `<i class="fa-regular fa-user"></i>`}</div>
+                <div class="col">
+                  <h4>${escapeHtml(p.name || item.email)}</h4>
+                  <div class="meta">ห้อง ${escapeHtml(item.room.id)} • อาคาร ${escapeHtml(item.room.building)} ชั้น ${escapeHtml(item.room.floor)}</div>
+                  <div class="meta">รหัสนักศึกษา: ${escapeHtml(p.studentId || "-")}</div>
+                  <div class="meta">เบอร์โทร: ${escapeHtml(p.phone || "-")}</div>
+                  <div class="meta">อีเมล: ${escapeHtml(item.email || "-")}</div>
+                </div>
+                <span class="badge b-good"><i class="fa-solid fa-user-check"></i> เข้าพัก</span>
+              </div>
+            `;
+          }).join("");
+        },0);
+    
+        return;
+      }
+    
+      if(type==="manageUsers"){
+        const users = getManagedUsers();
+    
+        body.innerHTML = `
+          <h3><i class="fa-solid fa-users"></i> จัดการผู้ใช้</h3>
+          <div class="tiny muted" style="margin-bottom:10px;">
+            เปลี่ยนรหัสผ่าน และลบบัญชีผู้ใช้ที่สมัครเองได้ • บัญชีตัวอย่างจะลบไม่ได้
+          </div>
+          <div class="list" id="manageUsersList"></div>
+          <div style="height:10px"></div>
+          <button class="btn btn-soft" id="closeSheetBtn"><i class="fa-solid fa-xmark"></i> ปิด</button>
+        `;
+    
+        setTimeout(()=>{
+          $("#closeSheetBtn").onclick = closeSheet;
+          const box = $("#manageUsersList");
+    
+          if(!users.length){
+            box.innerHTML = `<div class="card center tiny muted" style="padding:18px;">ยังไม่มีบัญชีผู้ใช้</div>`;
+            return;
+          }
+    
+          box.innerHTML = users.map(acc=>{
+            const profile = getStoredProfile(acc.email);
+            const thumbCls = profile.avatarDataUrl ? "thumb has-img" : "thumb";
+            const thumbStyle = profile.avatarDataUrl ? `style="background-image:url('${profile.avatarDataUrl}')"` : "";
+            return `
+              <div class="item" data-manageuser="${acc.email}">
+                <div class="${thumbCls}" ${thumbStyle}>${profile.avatarDataUrl ? "" : `<i class="fa-regular fa-user"></i>`}</div>
+                <div class="col">
+                  <h4>${escapeHtml(profile.name || acc.name || acc.email)}</h4>
+                  <div class="meta">${escapeHtml(acc.email)}</div>
+                  <div class="meta">${escapeHtml(profile.studentId || "-")} • ${escapeHtml(profile.phone || "-")}</div>
+                </div>
+                <span class="badge ${acc.builtin ? "b-info" : "b-good"}">
+                  <i class="fa-solid ${acc.builtin ? "fa-shield" : "fa-user-pen"}"></i>
+                  ${acc.builtin ? "ตัวอย่าง" : "สมัครเอง"}
+                </span>
+              </div>
+            `;
+          }).join("");
+    
+          $$("[data-manageuser]").forEach(el=>{
+            el.onclick = ()=> openSheet("manageUserDetail", el.dataset.manageuser);
+          });
+        },0);
+    
+        return;
+      }
+    
+      if(type==="manageUserDetail"){
+        const email = String(payload || "").trim().toLowerCase();
+        const acc = getAccount(email);
+        const profile = getStoredProfile(email);
+    
+        if(!acc){
+          body.innerHTML = `
+            <h3>ไม่พบบัญชี</h3>
+            <button class="btn btn-primary" id="closeSheetBtn"><i class="fa-solid fa-check"></i> ตกลง</button>
+          `;
+          setTimeout(()=> $("#closeSheetBtn").onclick = closeSheet, 0);
+          return;
+        }
+    
+        const blockers = getUserDeleteBlockers(email);
+    
+        body.innerHTML = `
+          <h3><i class="fa-solid fa-user-gear"></i> จัดการผู้ใช้</h3>
+    
+          <div class="card" style="box-shadow:none; border:1px solid rgba(31,42,68,.08); background:rgba(255,255,255,.75);">
+            <div class="tiny muted">ชื่อ</div>
+            <div style="font-weight:900; margin-bottom:8px;">${escapeHtml(profile.name || acc.name || email)}</div>
+    
+            <div class="tiny muted">อีเมล</div>
+            <div style="font-weight:900; margin-bottom:8px;">${escapeHtml(email)}</div>
+    
+            <div class="tiny muted">รหัสนักศึกษา / เบอร์โทร</div>
+            <div style="font-weight:900;">${escapeHtml(profile.studentId || "-")} • ${escapeHtml(profile.phone || "-")}</div>
+          </div>
+    
+          <div style="height:10px"></div>
+    
+          <div class="field" style="margin-bottom:10px;">
+            <i class="fa-solid fa-lock"></i>
+            <input id="muPass" type="text" placeholder="รหัสผ่านใหม่อย่างน้อย 4 ตัว" value="${acc.builtin ? "" : escapeHtml(acc.password || "")}" ${acc.builtin ? "disabled" : ""}>
+          </div>
+    
+          <div class="tiny muted" style="margin-bottom:10px;">
+            ${acc.builtin ? "บัญชีตัวอย่างของระบบ แก้ไขรหัส/ลบบัญชีไม่ได้" : "สำหรับบัญชีที่สมัครเอง เจ้าหน้าที่สามารถเปลี่ยนรหัสผ่านได้"}
+          </div>
+    
+          <div class="row">
+            <button class="btn btn-primary col" id="saveUserPassBtn" ${acc.builtin ? "disabled" : ""}><i class="fa-solid fa-floppy-disk"></i> บันทึกรหัสผ่าน</button>
+            <button class="btn btn-danger col" id="deleteUserBtn" ${acc.builtin ? "disabled" : ""}><i class="fa-solid fa-trash"></i> ลบบัญชี</button>
+          </div>
+    
+          ${!acc.builtin && blockers.length ? `
+            <div style="height:10px"></div>
+            <div class="card" style="box-shadow:none; border:1px solid rgba(31,42,68,.08); background:rgba(255,255,255,.75);">
+              <div class="tiny muted" style="margin-bottom:8px;">ยังลบบัญชีนี้ไม่ได้</div>
+              <div class="tiny muted">• ${blockers.map(escapeHtml).join("<br>• ")}</div>
+            </div>
+          ` : ""}
+    
+          <div style="height:10px"></div>
+          <button class="btn btn-soft" id="closeSheetBtn"><i class="fa-solid fa-xmark"></i> ปิด</button>
+        `;
+    
+        setTimeout(()=>{
+          $("#closeSheetBtn").onclick = closeSheet;
+    
+          const saveBtn = $("#saveUserPassBtn");
+          if(saveBtn) saveBtn.onclick = ()=>{
+            const pass = ($("#muPass").value || "").trim();
+            if(pass.length < 4){
+              toast("รหัสผ่านอย่างน้อย 4 ตัวอักษร");
+              return;
+            }
+            saveAccount({ email, password: pass });
+            saveLocal();
+            addNotification("staff", "แก้ไขรหัสผ่านผู้ใช้", `${email} ถูกอัปเดตรหัสผ่านแล้ว`);
+            addNotification(email, "มีการเปลี่ยนรหัสผ่าน", "เจ้าหน้าที่ได้อัปเดตรหัสผ่านบัญชีของคุณ");
+            closeSheet();
+            toast("บันทึกรหัสผ่านใหม่แล้ว");
+          };
+    
+          const delBtn = $("#deleteUserBtn");
+          if(delBtn) delBtn.onclick = ()=>{
+            const blocks = getUserDeleteBlockers(email);
+            if(blocks.length){
+              toast(blocks[0]);
+              return;
+            }
+            if(!confirm(`ยืนยันการลบบัญชี ${email} ?`)) return;
+            deleteUserAccount(email);
+            saveLocal();
+            closeSheet();
+            addNotification("staff", "ลบบัญชีผู้ใช้", `${email} ถูกลบออกจากระบบแล้ว`);
+            toast("ลบบัญชีผู้ใช้แล้ว");
+          };
+        },0);
+        return;
+      }
+    
+      if(type==="roomDetail"){
+        const r = payload;
+        const s = roomStatusForViewer(r, state.user.email);
+    
+        const hasImg = !!r.imageDataUrl;
+        const imgStyle = hasImg
+          ? `style="height:140px;border-radius:18px;overflow:hidden;background-image:url('${r.imageDataUrl}');background-size:cover;background-position:center;border:1px solid rgba(31,42,68,.08);box-shadow:0 14px 26px rgba(20,45,90,.10);" class="tapimg"`
+          : `style="height:140px;border-radius:18px;overflow:hidden;background:linear-gradient(135deg, rgba(47,128,237,.22), rgba(103,177,255,.16));border:1px solid rgba(31,42,68,.08);display:grid;place-items:center;color:#1e56b6;box-shadow:0 14px 26px rgba(20,45,90,.10);"`;
+    
+    
+        let actionHtml = "";
+        if(state.role==="user"){
+          const can = canUserBookRoom(r, state.user.email);
+          const myPending = getPendingBooking(state.user.email);
+          const myApproved = getApprovedBooking(state.user.email);
+    
+          if(r.status==="reserved" && r.reservedBy===state.user.email && myPending && myPending.room===r.id){
+            actionHtml = `
+              <button class="btn btn-danger" id="cancelBookingFromRoom"><i class="fa-solid fa-xmark"></i> ยกเลิกการจอง</button>
+              <div class="center tiny muted" style="margin-top:8px;">ยกเลิกแล้วจึงเลือกห้องอื่นได้</div>
+            `;
+          }
+          else if(r.status==="occupied" && r.occupiedBy===state.user.email && myApproved && myApproved.room===r.id){
+            actionHtml = `
+              <div class="row">
+                <button class="btn btn-soft col" id="goRepair"><i class="fa-solid fa-screwdriver-wrench"></i> แจ้งซ่อม</button>
+                <button class="btn btn-danger col" id="goMoveout"><i class="fa-solid fa-right-from-bracket"></i> ขอย้ายออก</button>
+              </div>
+              <div class="center tiny muted" style="margin-top:8px;">คุณไม่สามารถจองห้องอื่นได้จนกว่าย้ายออก (อนุมัติ)</div>
+            `;
+          }
+          else{
+            actionHtml = `
+              <button class="btn btn-primary" id="bookNowBtn" ${!can.ok ? "disabled":""}>
+                <i class="fa-solid fa-file-signature"></i> ส่งคำขอจองห้องนี้
+              </button>
+              <div class="center tiny muted" style="margin-top:8px;">
+                ${can.ok ? "ต้องแนบสลิปการโอนก่อนส่งคำขอ" : escapeHtml(can.reason)}
+              </div>
+            `;
+          }
+        }else{
+          const extra = [];
+          if(r.status==="reserved" && r.reservedBy) extra.push(`<span class="badge b-warn"><i class="fa-solid fa-lock"></i> จองโดย ${escapeHtml(r.reservedBy)}</span>`);
+          if(r.status==="occupied" && r.occupiedBy) extra.push(`<span class="badge b-info"><i class="fa-solid fa-user"></i> อยู่โดย ${escapeHtml(r.occupiedBy)}</span>`);
+    
+          actionHtml = `
+            ${extra.length ? `<div class="row" style="flex-wrap:wrap; gap:8px; margin-bottom:10px;">${extra.join("")}</div>` : ``}
+            <div class="row">
+              <button class="btn btn-primary col" id="editRoomBtn"><i class="fa-solid fa-pen"></i> แก้ไขข้อมูลห้อง</button>
+              <button class="btn btn-danger col" id="deleteRoomBtn"><i class="fa-solid fa-trash"></i> ลบห้อง</button>
+            </div>
+            <div style="height:10px"></div>
+            <button class="btn btn-soft" id="goApprovalsBtn"><i class="fa-solid fa-clipboard-check"></i> ไปหน้า “อนุมัติ”</button>
+          `;
+        }
+    
+        body.innerHTML = `
+          <h3><i class="fa-solid fa-bed"></i> ห้อง ${r.id}</h3>
+    
+          <div id="roomImgBox" ${imgStyle}>${hasImg ? "" : `<i class="fa-solid fa-image fa-2xl"></i>`}</div>
+    
+          <div style="height:10px"></div>
+    
+          <div class="row" style="align-items:center; flex-wrap:wrap;">
+            <span class="badge b-info"><i class="fa-solid fa-building"></i> อาคาร ${r.building} ชั้น ${r.floor}</span>
+            <span class="badge ${s.cls}"><i class="fa-solid ${s.icon}"></i> ${s.text}</span>
+          </div>
+    
+          <div style="height:10px"></div>
+    
+          <div class="card" style="box-shadow:none; border:1px solid rgba(31,42,68,.08); background:rgba(255,255,255,.75);">
+            <div class="row">
+              <div class="col">
+                <div class="tiny muted">ประเภท</div>
+                <div style="font-weight:900;">${r.type}</div>
+              </div>
+              <div class="col">
+                <div class="tiny muted">เตียง</div>
+                <div style="font-weight:900;">${r.beds} เตียง</div>
+              </div>
+              <div class="col">
+                <div class="tiny muted">ราคา/เดือน</div>
+                <div style="font-weight:900;">${fmt(r.price)} บาท</div>
+              </div>
+            </div>
+            <div class="tiny muted" style="margin-top:10px;">หมายเหตุ: ${escapeHtml(r.note || "-")}</div>
+          </div>
+    
+          <div style="height:10px"></div>
+    
+          ${actionHtml}
+    
+          <div style="height:10px"></div>
+          <button class="btn btn-soft" id="closeSheetBtn"><i class="fa-solid fa-xmark"></i> ปิด</button>
+        `;
+    
+        setTimeout(()=>{
+          $("#closeSheetBtn").onclick = closeSheet;
+    
+          const box = $("#roomImgBox");
+          if(box && r.imageDataUrl){
+            box.onclick = ()=> openImageViewer(r.imageDataUrl, `ห้อง ${r.id}`);
+          }
+    
+          const bookBtn = $("#bookNowBtn");
+          if(bookBtn) bookBtn.onclick = ()=> openSheet("bookingForm", r);
+    
+          const cancelBtn = $("#cancelBookingFromRoom");
+          if(cancelBtn) cancelBtn.onclick = ()=>{
+            const pb = getPendingBooking(state.user.email);
+            if(!pb) { toast("ไม่พบคำขอ"); closeSheet(); return; }
+            pb.status = "cancelled";
+            releaseReservation(pb.room, state.user.email);
+            saveLocal();
+            closeSheet();
+            addNotification(state.user.email, "ยกเลิกการจองแล้ว", `ยกเลิกคำขอ ${pb.id} (ห้อง ${pb.room})`);
+            addNotification("staff", "ผู้ใช้ยกเลิกการจอง", `${pb.user} ยกเลิกคำขอ ${pb.id} (ห้อง ${pb.room})`);
+            toast("ยกเลิกการจองแล้ว");
+            renderAll();
+          };
+    
+          const goRepair = $("#goRepair");
+          if(goRepair) goRepair.onclick = ()=>{ closeSheet(); openSheet("repair"); };
+    
+          const goMoveout = $("#goMoveout");
+          if(goMoveout) goMoveout.onclick = ()=>{ closeSheet(); openSheet("moveout"); };
+    
+          const editBtn = $("#editRoomBtn");
+          if(editBtn) editBtn.onclick = ()=> openSheet("editRoom", r);
+    
+          const deleteBtn = $("#deleteRoomBtn");
+          if(deleteBtn) deleteBtn.onclick = ()=>{
+            const blockers = getRoomDeleteBlockers(r.id);
+            if(blockers.length){
+              toast(blockers[0]);
+              return;
+            }
+            if(!confirm(`ยืนยันการลบห้อง ${r.id} ?`)) return;
+            deleteRoomById(r.id);
+            saveLocal();
+            closeSheet();
+            addNotification("staff", "ลบห้องพัก", `ลบห้อง ${r.id} ออกจากระบบแล้ว`);
+            toast("ลบห้องแล้ว");
+            renderAll();
+          };
+    
+          const apprBtn = $("#goApprovalsBtn");
+          if(apprBtn) apprBtn.onclick = ()=>{ closeSheet(); showScreen("s-approvals"); };
+        },0);
+    
+        return;
+      }
+    
+      if(type==="bookingForm"){
+        const r = payload;
+    
+        const can = canUserBookRoom(r, state.user.email);
+        if(!can.ok){
+          body.innerHTML = `
+            <h3><i class="fa-solid fa-lock"></i> ไม่สามารถจองได้</h3>
+            <div class="tiny muted">${escapeHtml(can.reason)}</div>
+            <div style="height:12px"></div>
+            <button class="btn btn-primary" id="closeSheetBtn"><i class="fa-solid fa-check"></i> ตกลง</button>
+          `;
+          setTimeout(()=> $("#closeSheetBtn").onclick = closeSheet, 0);
+          return;
+        }
+    
+        let tempSlip = "";
+    
+        body.innerHTML = `
+          <h3><i class="fa-solid fa-file-signature"></i> ส่งคำขอจอง • ห้อง ${r.id}</h3>
+    
+          <div class="field" style="margin-bottom:10px;">
+            <i class="fa-regular fa-calendar"></i>
+            <input id="bkDate" type="date" value="${todayISO()}"/>
+          </div>
+    
+          <div class="field" style="margin-bottom:10px;">
+            <i class="fa-regular fa-message"></i>
+            <input id="bkNote" placeholder="หมายเหตุ (เช่น ต้องการเตียงล่าง)" />
+          </div>
+    
+          <div class="card" style="box-shadow:none;border:1px solid rgba(31,42,68,.08);background:rgba(255,255,255,.75);">
+            <div class="tiny muted" style="margin-bottom:8px;">แนบสลิปการโอน <b style="color:#a10f0f;">(จำเป็น)</b></div>
+    
+            <div id="bkSlipPreview" style="height:150px;border-radius:18px;overflow:hidden;background:linear-gradient(135deg, rgba(47,128,237,.18), rgba(103,177,255,.14));display:grid;place-items:center;color:#1e56b6;border:1px solid rgba(31,42,68,.08);">
+              <div class="center">
+                <i class="fa-solid fa-receipt fa-2xl"></i>
+                <div class="tiny" style="margin-top:8px;font-weight:900;">ยังไม่ได้แนบสลิป</div>
+              </div>
+            </div>
+    
+            <div style="height:10px"></div>
+    
+            <div class="row">
+              <button class="btn btn-soft col" id="pickSlipBtn"><i class="fa-solid fa-upload"></i> เลือกรูปสลิป</button>
+              <button class="btn btn-soft col" id="viewSlipBtn" disabled><i class="fa-solid fa-magnifying-glass-plus"></i> ดูรูป</button>
+            </div>
+          </div>
+    
+          <div style="height:10px"></div>
+    
+          <button class="btn btn-primary" id="submitBookingBtn">
+            <i class="fa-solid fa-paper-plane"></i> ส่งคำขอ
+          </button>
+    
+          <div style="height:10px"></div>
+          <button class="btn btn-soft" id="closeSheetBtn"><i class="fa-solid fa-xmark"></i> ยกเลิก</button>
+        `;
+    
+        setTimeout(()=>{
+          const preview = $("#bkSlipPreview");
+          $("#closeSheetBtn").onclick = closeSheet;
+    
+          $("#pickSlipBtn").onclick = ()=>{
+            pickBookingSlip((dataUrl)=>{
+              tempSlip = dataUrl;
+              preview.style.backgroundImage = `url('${tempSlip}')`;
+              preview.style.backgroundSize = "cover";
+              preview.style.backgroundPosition = "center";
+              preview.innerHTML = "";
+              preview.classList.add("tapimg");
+              $("#viewSlipBtn").disabled = false;
+              toast("แนบสลิปแล้ว");
+            });
+          };
+    
+          $("#viewSlipBtn").onclick = ()=>{
+            if(tempSlip) openImageViewer(tempSlip, `สลิปการโอน • ห้อง ${r.id}`);
+          };
+          preview.onclick = ()=>{
+            if(tempSlip) openImageViewer(tempSlip, `สลิปการโอน • ห้อง ${r.id}`);
+          };
+    
+          $("#submitBookingBtn").onclick = ()=>{
+            const can2 = canUserBookRoom(r, state.user.email);
+            if(!can2.ok){ toast(can2.reason); return; }
+            if(!tempSlip){ toast("กรุณาแนบสลิปการโอนก่อนส่งคำขอ"); return; }
+    
+            const date = $("#bkDate").value || todayISO();
+            const note = $("#bkNote").value || "";
+            const id = "BK-" + String((state.bookings?.length||0)+1).padStart(3,"0");
+    
+            reserveRoomForBooking(r.id, state.user.email);
+    
+            state.bookings.unshift({
+              id,
+              user: state.user.email,
+              room: r.id,
+              date,
+              status: "pending",
+              note,
+              slipDataUrl: tempSlip,
+              createdAt: new Date().toISOString()
+            });
+    
+            saveLocal();
+            closeSheet();
+    
+            addNotification(state.user.email, "ส่งคำขอจองแล้ว", `คำขอ ${id} • ห้อง ${r.id} (รออนุมัติ)`);
+            addNotification("staff", "มีคำขอจองใหม่", `${state.user.email} ขอจองห้อง ${r.id} พร้อมสลิป (${id})`);
+    
+            toast("ส่งคำขอแล้ว • ห้องถูกล็อกไว้ (รออนุมัติ)");
+            showScreen("u-requests");
+            setReqTab("booking");
+          };
+        },0);
+        return;
+      }
+    
+      if(type==="userBookingDetail"){
+        const b = payload;
+        const badge = statusBadge(b.status);
+    
+        let actions = `<button class="btn btn-soft" id="closeSheetBtn"><i class="fa-solid fa-xmark"></i> ปิด</button>`;
+    
+        if(b.status==="pending"){
+          actions = `
+            <button class="btn btn-danger" id="cancelBookingBtn"><i class="fa-solid fa-xmark"></i> ยกเลิกการจอง</button>
+            <div style="height:10px"></div>
+            <button class="btn btn-soft" id="closeSheetBtn"><i class="fa-solid fa-xmark"></i> ปิด</button>
+          `;
+        }
+        if(b.status==="approved"){
+          actions = `
+            <button class="btn btn-danger" id="moveoutFromApprovedBtn"><i class="fa-solid fa-right-from-bracket"></i> ขอย้ายออก</button>
+            <div style="height:10px"></div>
+            <button class="btn btn-soft" id="closeSheetBtn"><i class="fa-solid fa-xmark"></i> ปิด</button>
+          `;
+        }
+    
+        body.innerHTML = `
+          <h3><i class="fa-solid fa-file-signature"></i> คำขอจอง ${b.id}</h3>
+          <div class="row" style="flex-wrap:wrap;">
+            <span class="badge b-info"><i class="fa-solid fa-door-open"></i> ห้อง ${b.room}</span>
+            <span class="badge b-info"><i class="fa-regular fa-calendar"></i> ${b.date}</span>
+            <span class="badge ${badge.cls}">${badge.html}</span>
+          </div>
+          <div style="height:8px"></div>
+          <div class="tiny muted">หมายเหตุ: ${escapeHtml(b.note||"-")}</div>
+    
+          ${b.slipDataUrl ? `
+            <div style="height:10px"></div>
+            <div id="bookingSlipViewBox" class="tapimg" style="height:150px;border-radius:18px;overflow:hidden;background-image:url('${b.slipDataUrl}');background-size:cover;background-position:center;border:1px solid rgba(31,42,68,.08);"></div>
+          ` : ""}
+    
+          <div style="height:12px"></div>
+          ${actions}
+        `;
+    
+        setTimeout(()=>{
+          $("#closeSheetBtn").onclick = closeSheet;
+    
+          const slipBox = $("#bookingSlipViewBox");
+          if(slipBox && b.slipDataUrl){
+            slipBox.onclick = ()=> openImageViewer(b.slipDataUrl, `สลิปการโอน ${b.id}`);
+          }
+    
+          const cancelBtn = $("#cancelBookingBtn");
+          if(cancelBtn){
+            cancelBtn.onclick = ()=>{
+              if(b.status!=="pending"){ toast("ยกเลิกไม่ได้"); return; }
+              b.status = "cancelled";
+              releaseReservation(b.room, b.user);
+              saveLocal();
+              closeSheet();
+              addNotification(state.user.email, "ยกเลิกการจองแล้ว", `ยกเลิกคำขอ ${b.id} (ห้อง ${b.room})`);
+              addNotification("staff", "ผู้ใช้ยกเลิกการจอง", `${b.user} ยกเลิกคำขอ ${b.id} (ห้อง ${b.room})`);
+              toast("ยกเลิกการจองแล้ว");
+              renderAll();
+            };
+          }
+    
+          const moBtn = $("#moveoutFromApprovedBtn");
+          if(moBtn){
+            moBtn.onclick = ()=>{
+              closeSheet();
+              openSheet("moveout");
+            };
+          }
+        },0);
+    
+        return;
+      }
+    
+      if(type==="repair"){
+        const approved = getApprovedBooking(state.user.email);
+        if(!approved){
+          body.innerHTML = `
+            <h3><i class="fa-solid fa-triangle-exclamation"></i> แจ้งซ่อมไม่ได้</h3>
+            <div class="tiny muted">ต้องได้รับอนุมัติห้องก่อน (ห้องจะเป็นของบัญชีคุณ)</div>
+            <div style="height:12px"></div>
+            <button class="btn btn-primary" id="closeSheetBtn"><i class="fa-solid fa-check"></i> ตกลง</button>
+          `;
+          setTimeout(()=> $("#closeSheetBtn").onclick = closeSheet, 0);
+          return;
+        }
+    
+        body.innerHTML = `
+          <h3><i class="fa-solid fa-screwdriver-wrench"></i> แจ้งซ่อม (ห้อง ${approved.room})</h3>
+          <div class="field" style="margin-bottom:10px;">
+            <i class="fa-solid fa-door-open"></i>
+            <input value="ห้อง ${approved.room}" disabled />
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <i class="fa-regular fa-pen-to-square"></i>
+            <input id="rpTitle" placeholder="หัวข้อ (เช่น น้ำไม่ไหล / ไฟเสีย)" />
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <i class="fa-regular fa-note-sticky"></i>
+            <textarea id="rpDetail" placeholder="รายละเอียดเพิ่มเติม..."></textarea>
+          </div>
+    
+          <button class="btn btn-primary" id="submitRepairBtn"><i class="fa-solid fa-paper-plane"></i> ส่งแจ้งซ่อม</button>
+          <div style="height:10px"></div>
+          <button class="btn btn-soft" id="closeSheetBtn"><i class="fa-solid fa-xmark"></i> ปิด</button>
+        `;
+        setTimeout(()=>{
+          $("#closeSheetBtn").onclick = closeSheet;
+          $("#submitRepairBtn").onclick = ()=>{
+            const title = ($("#rpTitle").value||"").trim();
+            const detail = ($("#rpDetail").value||"").trim();
+            if(!title){ toast("กรุณากรอกหัวข้อแจ้งซ่อม"); return; }
+    
+            const id = "RP-" + String((state.repairs?.length||0)+1).padStart(3,"0");
+            state.repairs.unshift({
+              id, user: state.user.email, room: approved.room,
+              date: todayISO(), status:"open", title, detail
+            });
+            saveLocal();
+            closeSheet();
+    
+            addNotification(state.user.email, "ส่งแจ้งซ่อมแล้ว", `ใบงาน ${id} • ห้อง ${approved.room} (รอดำเนินการ)`);
+            addNotification("staff", "มีแจ้งซ่อมใหม่", `${state.user.email} แจ้งซ่อมห้อง ${approved.room} (${id})`);
+    
+            toast("บันทึกแจ้งซ่อมแล้ว");
+            showScreen("u-requests");
+            setReqTab("repair");
+          };
+        },0);
+        return;
+      }
+    
+      if(type==="moveout"){
+        const approved = getApprovedBooking(state.user.email);
+        if(!approved){
+          body.innerHTML = `
+            <h3><i class="fa-solid fa-triangle-exclamation"></i> ย้ายออกไม่ได้</h3>
+            <div class="tiny muted">คุณยังไม่มีห้องที่อนุมัติ</div>
+            <div style="height:12px"></div>
+            <button class="btn btn-primary" id="closeSheetBtn"><i class="fa-solid fa-check"></i> ตกลง</button>
+          `;
+          setTimeout(()=> $("#closeSheetBtn").onclick = closeSheet, 0);
+          return;
+        }
+    
+        const pendingMo = getPendingMoveout(state.user.email);
+        if(pendingMo){
+          body.innerHTML = `
+            <h3><i class="fa-solid fa-hourglass-half"></i> มีคำขอย้ายออกแล้ว</h3>
+            <div class="tiny muted">ห้อง ${approved.room} • รอเจ้าหน้าที่อนุมัติ</div>
+            <div style="height:12px"></div>
+            <button class="btn btn-primary" id="closeSheetBtn"><i class="fa-solid fa-check"></i> ตกลง</button>
+          `;
+          setTimeout(()=> $("#closeSheetBtn").onclick = closeSheet, 0);
+          return;
+        }
+    
+        body.innerHTML = `
+          <h3><i class="fa-solid fa-right-from-bracket"></i> ส่งคำขอย้ายออก (ห้อง ${approved.room})</h3>
+          <div class="field" style="margin-bottom:10px;">
+            <i class="fa-solid fa-door-open"></i>
+            <input value="ห้อง ${approved.room}" disabled />
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <i class="fa-regular fa-note-sticky"></i>
+            <textarea id="moReason" placeholder="เหตุผลในการย้ายออก..."></textarea>
+          </div>
+    
+          <button class="btn btn-primary" id="submitMoveoutBtn"><i class="fa-solid fa-paper-plane"></i> ส่งคำขอ</button>
+          <div style="height:10px"></div>
+          <button class="btn btn-soft" id="closeSheetBtn"><i class="fa-solid fa-xmark"></i> ปิด</button>
+        `;
+        setTimeout(()=>{
+          $("#closeSheetBtn").onclick = closeSheet;
+          $("#submitMoveoutBtn").onclick = ()=>{
+            const reason = ($("#moReason").value||"").trim();
+            if(!reason){ toast("กรุณากรอกเหตุผล"); return; }
+    
+            const id = "MO-" + String((state.moveouts?.length||0)+1).padStart(3,"0");
+            state.moveouts.unshift({
+              id, user: state.user.email, room: approved.room,
+              date: todayISO(), status:"pending", reason
+            });
+            saveLocal();
+            closeSheet();
+    
+            addNotification(state.user.email, "ส่งคำขอย้ายออกแล้ว", `คำขอ ${id} • ห้อง ${approved.room} (รออนุมัติ)`);
+            addNotification("staff", "มีคำขอย้ายออกใหม่", `${state.user.email} ขอออกห้อง ${approved.room} (${id})`);
+    
+            toast("ส่งคำขอย้ายออกแล้ว • รออนุมัติ");
+            showScreen("u-requests");
+            setReqTab("moveout");
+          };
+        },0);
+        return;
+      }
+    
+      if(type==="addRoom"){
+        let tempImg = "";
+        body.innerHTML = `
+          <h3><i class="fa-solid fa-plus"></i> เพิ่มห้องพัก</h3>
+    
+          <div class="card" style="box-shadow:none;border:1px solid rgba(31,42,68,.08);background:rgba(255,255,255,.75);">
+            <div id="arImgPrev" style="height:130px;border-radius:18px;overflow:hidden;background:linear-gradient(135deg, rgba(47,128,237,.22), rgba(103,177,255,.16));display:grid;place-items:center;color:#1e56b6;">
+              <div class="center">
+                <i class="fa-solid fa-image fa-2xl"></i>
+                <div class="tiny" style="margin-top:8px;font-weight:900;">อัปโหลดรูปห้อง</div>
+              </div>
+            </div>
+            <div style="height:10px"></div>
+            <button class="btn btn-soft" id="pickRoomImgBtn"><i class="fa-solid fa-upload"></i> เลือกรูป</button>
+          </div>
+    
+          <div style="height:10px"></div>
+    
+          <div class="field" style="margin-bottom:10px;">
+            <i class="fa-solid fa-hashtag"></i>
+            <input id="arId" placeholder="รหัสห้อง (เช่น A-401)" />
+          </div>
+    
+          <div class="row">
+            <div class="field col" style="margin-bottom:10px;">
+              <i class="fa-solid fa-building"></i>
+              <select id="arBuilding">
+                <option value="A">อาคาร A</option>
+                <option value="B">อาคาร B</option>
+              </select>
+            </div>
+            <div class="field col" style="margin-bottom:10px;">
+              <i class="fa-solid fa-layer-group"></i>
+              <input id="arFloor" type="number" min="1" placeholder="ชั้น" value="1"/>
+            </div>
+          </div>
+    
+          <div class="row">
+            <div class="field col" style="margin-bottom:10px;">
+              <i class="fa-solid fa-venus-mars"></i>
+              <select id="arType">
+                <option>หญิง</option>
+                <option>ชาย</option>
+              </select>
+            </div>
+            <div class="field col" style="margin-bottom:10px;">
+              <i class="fa-solid fa-bed"></i>
+              <input id="arBeds" type="number" min="1" placeholder="จำนวนเตียง" value="4"/>
+            </div>
+          </div>
+    
+          <div class="field" style="margin-bottom:10px;">
+            <i class="fa-solid fa-baht-sign"></i>
+            <input id="arPrice" type="number" min="0" placeholder="ราคา/เดือน" value="1200"/>
+          </div>
+    
+          <div class="field" style="margin-bottom:10px;">
+            <i class="fa-regular fa-note-sticky"></i>
+            <input id="arNote" placeholder="หมายเหตุ (ถ้ามี)" />
+          </div>
+    
+          <button class="btn btn-primary" id="submitAddRoomBtn"><i class="fa-solid fa-check"></i> บันทึก</button>
+          <div style="height:10px"></div>
+          <button class="btn btn-soft" id="closeSheetBtn"><i class="fa-solid fa-xmark"></i> ยกเลิก</button>
+        `;
+    
+        setTimeout(()=>{
+          $("#closeSheetBtn").onclick = closeSheet;
+    
+          $("#pickRoomImgBtn").onclick = ()=>{
+            pickRoomImage((dataUrl)=>{
+              tempImg = dataUrl;
+              const box = $("#arImgPrev");
+              box.style.backgroundImage = `url('${tempImg}')`;
+              box.style.backgroundSize = "cover";
+              box.style.backgroundPosition = "center";
+              box.style.color = "transparent";
+              box.innerHTML = "";
+              toast("เลือกรูปแล้ว");
+            });
+          };
+    
+          $("#submitAddRoomBtn").onclick = ()=>{
+            const id = ($("#arId").value||"").trim();
+            if(!id){ toast("กรุณากรอกรหัสห้อง"); return; }
+            if(state.rooms.some(x=>x.id.toLowerCase()===id.toLowerCase())){
+              toast("มีรหัสห้องนี้แล้ว"); return;
+            }
+    
+            state.rooms.unshift({
+              id,
+              building: $("#arBuilding").value,
+              floor: Number($("#arFloor").value||1),
+              type: $("#arType").value,
+              beds: Number($("#arBeds").value||4),
+              price: Number($("#arPrice").value||0),
+              status: "available",
+              note: ($("#arNote").value||"").trim(),
+              imageDataUrl: tempImg || "",
+              reservedBy:"", reservedAt:"", occupiedBy:"", occupiedAt:""
+            });
+    
+            saveLocal();
+            closeSheet();
+            addNotification("staff", "เพิ่มห้องพักแล้ว", `เพิ่มห้อง ${id} (พร้อมรูป: ${tempImg? "มี":"ไม่มี"})`);
+            toast("เพิ่มห้องเรียบร้อย (พร้อมรูป)");
+            renderAll();
+          };
+        },0);
+    
+        return;
+      }
+    
+      if(type==="editRoom"){
+        const r = payload;
+        let tempImg = r.imageDataUrl || "";
+    
+        const prevStyle = tempImg
+          ? `background-image:url('${tempImg}');background-size:cover;background-position:center;`
+          : `background:linear-gradient(135deg, rgba(47,128,237,.22), rgba(103,177,255,.16));display:grid;place-items:center;color:#1e56b6;`;
+    
+        body.innerHTML = `
+          <h3><i class="fa-solid fa-pen"></i> แก้ไขห้อง • ${r.id}</h3>
+    
+          <div class="card" style="box-shadow:none;border:1px solid rgba(31,42,68,.08);background:rgba(255,255,255,.75);">
+            <div id="erImgPrev" style="height:130px;border-radius:18px;overflow:hidden;${prevStyle}">
+              ${tempImg ? "" : `<div class="center"><i class="fa-solid fa-image fa-2xl"></i><div class="tiny" style="margin-top:8px;font-weight:900;">ยังไม่มีรูป</div></div>`}
+            </div>
+            <div style="height:10px"></div>
+            <div class="row">
+              <button class="btn btn-soft col" id="pickEditImgBtn"><i class="fa-solid fa-upload"></i> เปลี่ยนรูป</button>
+              <button class="btn btn-soft col" id="viewEditImgBtn" ${tempImg? "":"disabled"}><i class="fa-solid fa-magnifying-glass-plus"></i> ดูรูป</button>
+            </div>
+            <div style="height:10px"></div>
+            <button class="btn btn-danger" id="clearEditImgBtn"><i class="fa-solid fa-trash"></i> ล้างรูป</button>
+          </div>
+    
+          <div style="height:10px"></div>
+    
+          <div class="row">
+            <div class="field col" style="margin-bottom:10px;">
+              <i class="fa-solid fa-venus-mars"></i>
+              <select id="erType">
+                <option ${r.type==="หญิง"?"selected":""}>หญิง</option>
+                <option ${r.type==="ชาย"?"selected":""}>ชาย</option>
+              </select>
+            </div>
+            <div class="field col" style="margin-bottom:10px;">
+              <i class="fa-solid fa-bed"></i>
+              <input id="erBeds" type="number" min="1" value="${r.beds}"/>
+            </div>
+          </div>
+    
+          <div class="row">
+            <div class="field col" style="margin-bottom:10px;">
+              <i class="fa-solid fa-baht-sign"></i>
+              <input id="erPrice" type="number" min="0" value="${r.price}"/>
+            </div>
+            <div class="field col" style="margin-bottom:10px;">
+              <i class="fa-solid fa-circle"></i>
+              <select id="erStatus">
+                <option value="available" ${r.status==="available"?"selected":""}>ว่าง</option>
+                <option value="maintenance" ${r.status==="maintenance"?"selected":""}>ปิดปรับปรุง</option>
+                <option value="reserved" ${r.status==="reserved"?"selected":""}>ถูกจองแล้ว</option>
+                <option value="occupied" ${r.status==="occupied"?"selected":""}>มีผู้อยู่อาศัย</option>
+              </select>
+            </div>
+          </div>
+    
+          <div class="field" style="margin-bottom:10px;">
+            <i class="fa-regular fa-note-sticky"></i>
+            <input id="erNote" value="${escapeHtml(r.note||"")}" placeholder="หมายเหตุ" />
+          </div>
+    
+          <div class="row">
+            <button class="btn btn-primary col" id="saveRoomBtn"><i class="fa-solid fa-floppy-disk"></i> บันทึก</button>
+            <button class="btn btn-danger col" id="deleteRoomBtn"><i class="fa-solid fa-trash"></i> ลบห้อง</button>
+          </div>
+    
+          <div style="height:10px"></div>
+          <button class="btn btn-soft" id="closeSheetBtn"><i class="fa-solid fa-xmark"></i> ปิด</button>
+        `;
+    
+        setTimeout(()=>{
+          $("#closeSheetBtn").onclick = closeSheet;
+    
+          $("#pickEditImgBtn").onclick = ()=>{
+            pickRoomImage((dataUrl)=>{
+              tempImg = dataUrl;
+              const box = $("#erImgPrev");
+              box.style.backgroundImage = `url('${tempImg}')`;
+              box.style.backgroundSize = "cover";
+              box.style.backgroundPosition = "center";
+              box.style.color = "transparent";
+              box.innerHTML = "";
+              $("#viewEditImgBtn").disabled = false;
+              toast("อัปเดตรูปแล้ว");
+            });
+          };
+    
+          $("#viewEditImgBtn").onclick = ()=>{
+            if(tempImg) openImageViewer(tempImg, `ห้อง ${r.id}`);
+          };
+    
+          $("#clearEditImgBtn").onclick = ()=>{
+            tempImg = "";
+            const box = $("#erImgPrev");
+            box.style.backgroundImage = "";
+            box.style.background = "linear-gradient(135deg, rgba(47,128,237,.22), rgba(103,177,255,.16))";
+            box.style.display = "grid";
+            box.style.placeItems = "center";
+            box.style.color = "#1e56b6";
+            box.innerHTML = `<div class="center"><i class="fa-solid fa-image fa-2xl"></i><div class="tiny" style="margin-top:8px;font-weight:900;">ยังไม่มีรูป</div></div>`;
+            $("#viewEditImgBtn").disabled = true;
+          };
+    
+          $("#saveRoomBtn").onclick = ()=>{
+            r.type = $("#erType").value;
+            r.beds = Number($("#erBeds").value||r.beds);
+            r.price = Number($("#erPrice").value||r.price);
+            r.status = $("#erStatus").value;
+            r.note = ($("#erNote").value||"").trim();
+            r.imageDataUrl = tempImg;
+    
+            if(r.status==="available"){
+              r.reservedBy=""; r.reservedAt="";
+              r.occupiedBy=""; r.occupiedAt="";
+            }
+            if(r.status==="maintenance"){
+              r.reservedBy=""; r.reservedAt="";
+            }
+    
+            saveLocal();
+            closeSheet();
+            addNotification("staff", "แก้ไขข้อมูลห้อง", `อัปเดตห้อง ${r.id} • สถานะ: ${r.status}`);
+            toast("บันทึกการแก้ไขแล้ว");
+            renderAll();
+          };
+    
+          $("#deleteRoomBtn").onclick = ()=>{
+            const blockers = getRoomDeleteBlockers(r.id);
+            if(blockers.length){
+              toast(blockers[0]);
+              return;
+            }
+            if(!confirm(`ยืนยันการลบห้อง ${r.id} ?`)) return;
+            deleteRoomById(r.id);
+            saveLocal();
+            closeSheet();
+            addNotification("staff", "ลบห้องพัก", `ลบห้อง ${r.id} ออกจากระบบแล้ว`);
+            toast("ลบห้องแล้ว");
+            renderAll();
+          };
+        },0);
+    
+        return;
+      }
+    
+      if(type==="approvalBooking"){
+        const b = payload;
+        const badge = statusBadge(b.status);
+    
+        body.innerHTML = `
+          <h3><i class="fa-solid fa-file-signature"></i> ตรวจคำขอ • ${b.id}</h3>
+    
+          <div class="card" style="box-shadow:none; border:1px solid rgba(31,42,68,.08); background:rgba(255,255,255,.75);">
+            <div class="tiny muted">ผู้ยื่นคำขอ</div>
+            <div style="font-weight:900;">${escapeHtml(b.user)}</div>
+            <div class="row" style="margin-top:10px; flex-wrap:wrap;">
+              <span class="badge b-info"><i class="fa-solid fa-door-open"></i> ห้อง ${b.room}</span>
+              <span class="badge b-info"><i class="fa-regular fa-calendar"></i> ${b.date}</span>
+              <span class="badge ${badge.cls}">${badge.html}</span>
+            </div>
+            <div class="tiny muted" style="margin-top:10px;">หมายเหตุ: ${escapeHtml(b.note||"-")}</div>
+          </div>
+    
+          ${b.slipDataUrl ? `
+            <div style="height:10px"></div>
+            <div class="card" style="box-shadow:none; border:1px solid rgba(31,42,68,.08); background:rgba(255,255,255,.75);">
+              <div class="tiny muted" style="margin-bottom:8px;">สลิปการโอน</div>
+              <div id="approvalSlipViewBox" class="tapimg" style="height:170px;border-radius:18px;overflow:hidden;background-image:url('${b.slipDataUrl}');background-size:cover;background-position:center;border:1px solid rgba(31,42,68,.08);"></div>
+            </div>
+          ` : ""}
+    
+          <div style="height:10px"></div>
+    
+          <div class="row">
+            <button class="btn btn-primary col" id="approveBtn"><i class="fa-solid fa-check"></i> อนุมัติ</button>
+            <button class="btn btn-danger col" id="rejectBtn"><i class="fa-solid fa-xmark"></i> ไม่อนุมัติ</button>
+          </div>
+    
+          <div style="height:10px"></div>
+          <button class="btn btn-soft" id="closeSheetBtn"><i class="fa-solid fa-xmark"></i> ปิด</button>
+        `;
+    
+        setTimeout(()=>{
+          $("#closeSheetBtn").onclick = closeSheet;
+    
+          const slipBox = $("#approvalSlipViewBox");
+          if(slipBox && b.slipDataUrl){
+            slipBox.onclick = ()=> openImageViewer(b.slipDataUrl, `สลิป ${b.id}`);
+          }
+    
+          $("#approveBtn").onclick = ()=>{
+            if(b.status!=="pending"){ toast("สถานะไม่ใช่รออนุมัติ"); return; }
+    
+            const room = state.rooms.find(x=>x.id===b.room);
+            if(!room){ toast("ไม่พบห้อง"); return; }
+    
+            if(room.status==="occupied" && room.occupiedBy && room.occupiedBy!==b.user){
+              toast("ห้องนี้มีผู้อยู่อาศัยแล้ว"); return;
+            }
+            if(room.status==="reserved" && room.reservedBy && room.reservedBy!==b.user){
+              toast("ห้องนี้ถูกจองโดยคนอื่น"); return;
+            }
+    
+            b.status = "approved";
+            occupyRoom(b.room, b.user);
+    
+            saveLocal();
+            closeSheet();
+    
+            addNotification("staff", "อนุมัติคำขอจอง", `${b.user} • ${b.id} • ห้อง ${b.room}`);
+            addNotification(b.user, "คำขอได้รับอนุมัติ", `${b.id} • ห้อง ${b.room} (ห้องเป็นของคุณแล้ว)`);
+    
+            toast("อนุมัติแล้ว • ห้องเป็นของบัญชีนั้น");
+            renderAll();
+          };
+    
+          $("#rejectBtn").onclick = ()=>{
+            if(b.status!=="pending"){ toast("สถานะไม่ใช่รออนุมัติ"); return; }
+            b.status = "rejected";
+            releaseReservation(b.room, b.user);
+    
+            saveLocal();
+            closeSheet();
+    
+            addNotification("staff", "ไม่อนุมัติคำขอจอง", `${b.user} • ${b.id} • ห้อง ${b.room}`);
+            addNotification(b.user, "คำขอไม่ผ่าน", `${b.id} • ห้อง ${b.room} (ปลดล็อกห้องแล้ว)`);
+    
+            toast("ไม่อนุมัติแล้ว • ปลดล็อกห้อง");
+            renderAll();
+          };
+        },0);
+    
+        return;
+      }
+    
+      if(type==="approvalRepair"){
+        const r = payload;
+    
+        body.innerHTML = `
+          <h3><i class="fa-solid fa-screwdriver-wrench"></i> ใบงานซ่อม • ${r.id}</h3>
+    
+          <div class="card" style="box-shadow:none; border:1px solid rgba(31,42,68,.08); background:rgba(255,255,255,.75);">
+            <div class="tiny muted">ผู้แจ้ง</div>
+            <div style="font-weight:900;">${escapeHtml(r.user)}</div>
+            <div class="row" style="margin-top:10px; flex-wrap:wrap;">
+              <span class="badge b-info"><i class="fa-solid fa-door-open"></i> ห้อง ${r.room}</span>
+              <span class="badge b-info"><i class="fa-regular fa-calendar"></i> ${r.date}</span>
+              <span class="badge ${repairBadge(r.status).cls}">${repairBadge(r.status).html}</span>
+            </div>
+            <div style="margin-top:10px; font-weight:900;">${escapeHtml(r.title)}</div>
+            <div class="tiny muted" style="margin-top:6px;">${escapeHtml(r.detail||"-")}</div>
+          </div>
+    
+          <div style="height:10px"></div>
+    
+          <div class="segment" style="margin-bottom:10px;">
+            <button class="seg-btn ${r.status==="open"?"active":""}" id="rpOpenBtn"><i class="fa-regular fa-clock"></i> รอดำเนินการ</button>
+            <button class="seg-btn ${r.status==="working"?"active":""}" id="rpWorkBtn"><i class="fa-solid fa-hammer"></i> ดำเนินการ</button>
+          </div>
+    
+          <button class="btn btn-primary" id="rpDoneBtn"><i class="fa-solid fa-circle-check"></i> ทำเสร็จ (ดำเนินการแล้ว)</button>
+    
+          <div style="height:10px"></div>
+          <button class="btn btn-soft" id="closeSheetBtn"><i class="fa-solid fa-xmark"></i> ปิด</button>
+        `;
+    
+        setTimeout(()=>{
+          $("#closeSheetBtn").onclick = closeSheet;
+    
+          const setStatus = (st)=>{
+            r.status = st;
+            saveLocal();
+    
+            if(st==="open"){
+              addNotification("staff", "อัปเดตงานซ่อม", `${r.id} • ตั้งเป็นรอดำเนินการ`);
+              addNotification(r.user, "อัปเดตงานซ่อม", `${r.id} • รอดำเนินการ`);
+            }
+            if(st==="working"){
+              addNotification("staff", "อัปเดตงานซ่อม", `${r.id} • กำลังดำเนินการ`);
+              addNotification(r.user, "อัปเดตงานซ่อม", `${r.id} • กำลังดำเนินการ`);
+            }
+            if(st==="done"){
+              addNotification("staff", "ปิดงานซ่อมแล้ว", `${r.id} • ดำเนินการแล้ว`);
+              addNotification(r.user, "งานซ่อมเสร็จแล้ว", `${r.id} • ดำเนินการแล้ว`);
+            }
+    
+            closeSheet();
+            toast("อัปเดตสถานะแล้ว");
+            renderAll();
+          };
+    
+          $("#rpOpenBtn").onclick = ()=> setStatus("open");
+          $("#rpWorkBtn").onclick = ()=> setStatus("working");
+          $("#rpDoneBtn").onclick = ()=> setStatus("done");
+        },0);
+    
+        return;
+      }
+    
+      if(type==="approvalMoveout"){
+        const m = payload;
+        const badge = statusBadge(m.status);
+    
+        body.innerHTML = `
+          <h3><i class="fa-solid fa-right-from-bracket"></i> คำขอย้ายออก • ${m.id}</h3>
+          <div class="card" style="box-shadow:none; border:1px solid rgba(31,42,68,.08); background:rgba(255,255,255,.75);">
+            <div class="tiny muted">ผู้ยื่นคำขอ</div>
+            <div style="font-weight:900;">${escapeHtml(m.user)}</div>
+            <div class="row" style="margin-top:10px; flex-wrap:wrap;">
+              <span class="badge b-info"><i class="fa-solid fa-door-open"></i> ห้อง ${m.room}</span>
+              <span class="badge b-info"><i class="fa-regular fa-calendar"></i> ${m.date}</span>
+              <span class="badge ${badge.cls}">${badge.html}</span>
+            </div>
+            <div class="tiny muted" style="margin-top:10px;">เหตุผล: ${escapeHtml(m.reason||"-")}</div>
+          </div>
+    
+          <div style="height:10px"></div>
+          <div class="row">
+            <button class="btn btn-primary col" id="approveBtn"><i class="fa-solid fa-check"></i> อนุมัติ</button>
+            <button class="btn btn-danger col" id="rejectBtn"><i class="fa-solid fa-xmark"></i> ไม่อนุมัติ</button>
+          </div>
+          <div style="height:10px"></div>
+          <button class="btn btn-soft" id="closeSheetBtn"><i class="fa-solid fa-xmark"></i> ปิด</button>
+        `;
+    
+        setTimeout(()=>{
+          $("#closeSheetBtn").onclick = closeSheet;
+    
+          $("#approveBtn").onclick = ()=>{
+            if(m.status!=="pending"){ toast("สถานะไม่ใช่รออนุมัติ"); return; }
+            m.status="approved";
+    
+            releaseOccupied(m.room, m.user);
+    
+            const ab = getApprovedBooking(m.user);
+            if(ab && ab.room===m.room) ab.status = "movedout";
+    
+            saveLocal();
+            closeSheet();
+    
+            addNotification("staff", "อนุมัติย้ายออก", `${m.user} • ${m.id} • ห้อง ${m.room}`);
+            addNotification(m.user, "ย้ายออกได้รับอนุมัติ", `${m.id} • ห้อง ${m.room} (ตอนนี้จองห้องใหม่ได้)`);
+    
+            toast("อนุมัติย้ายออกแล้ว • ห้องว่าง");
+            renderAll();
+          };
+    
+          $("#rejectBtn").onclick = ()=>{
+            if(m.status!=="pending"){ toast("สถานะไม่ใช่รออนุมัติ"); return; }
+            m.status="rejected";
+            saveLocal();
+            closeSheet();
+    
+            addNotification("staff", "ไม่อนุมัติย้ายออก", `${m.user} • ${m.id} • ห้อง ${m.room}`);
+            addNotification(m.user, "ย้ายออกไม่ผ่าน", `${m.id} • ห้อง ${m.room}`);
+    
+            toast("ไม่อนุมัติย้ายออก");
+            renderAll();
+          };
+        },0);
+    
+        return;
+      }
+    
+      if(type==="simple"){
+        body.innerHTML = `
+          <h3>${payload.title||"แจ้งเตือน"}</h3>
+          <div class="tiny muted">${payload.text||""}</div>
+          <div style="height:12px"></div>
+          <button class="btn btn-primary" id="closeSheetBtn"><i class="fa-solid fa-check"></i> ตกลง</button>
+        `;
+        setTimeout(()=> $("#closeSheetBtn").onclick = closeSheet, 0);
+        return;
+      }
+    
+      if(type==="profileTools"){
+        body.innerHTML = `
+          <h3><i class="fa-solid fa-user-pen"></i> จัดการโปรไฟล์</h3>
+          <button class="btn btn-primary" id="pickAvatarBtn"><i class="fa-solid fa-user"></i> อัปโหลดรูปโปรไฟล์</button>
+          <div style="height:10px"></div>
+          <button class="btn btn-soft" id="pickCoverBtn"><i class="fa-solid fa-image"></i> อัปโหลดรูปปก</button>
+          <div style="height:10px"></div>
+          <button class="btn btn-danger" id="resetProfileMedia"><i class="fa-solid fa-rotate-left"></i> รีเซ็ตรูปโปรไฟล์/ปก</button>
+          <div style="height:10px"></div>
+          <button class="btn btn-soft" id="closeSheetBtn"><i class="fa-solid fa-xmark"></i> ปิด</button>
+        `;
+        setTimeout(()=>{
+          $("#closeSheetBtn").onclick = closeSheet;
+          $("#pickAvatarBtn").onclick = ()=>{ closeSheet(); avatarInput.click(); };
+          $("#pickCoverBtn").onclick = ()=>{ closeSheet(); coverInput.click(); };
+          $("#resetProfileMedia").onclick = ()=>{
+            state.user.avatarDataUrl = "";
+            state.user.coverDataUrl = "";
+            syncCurrentUserToStore();
+            saveLocal();
+            closeSheet();
+            renderUserProfileCard();
+            addNotification(state.user.email, "รีเซ็ตโปรไฟล์", "ล้างรูปโปรไฟล์/รูปปกแล้ว");
+            toast("รีเซ็ตแล้ว");
+          };
+        },0);
+        return;
+      }
+    }
+    
+    function roomThumbHTML(room){
+      const has = !!room.imageDataUrl;
+      const style = has ? `style="background-image:url('${room.imageDataUrl}')"` : "";
+      const cls = `thumb ${has ? "has-img":""}`;
+      return `<div class="${cls}" ${style}>${has ? "" : `<i class="fa-solid fa-bed"></i>`}</div>`;
+    }
+    function roomListItemHTML(r){
+      const s = roomStatusForViewer(r, state.user.email);
+      return `
+        <div class="item" data-room="${r.id}">
+          ${roomThumbHTML(r)}
+          <div class="col">
+            <h4>ห้อง ${r.id} • อาคาร ${r.building} ชั้น ${r.floor}</h4>
+            <div class="meta">${r.type} • ${r.beds} เตียง • ${fmt(r.price)} บาท/เดือน</div>
+            <div class="meta">${escapeHtml(r.note||"")}</div>
+          </div>
+          <span class="badge ${s.cls}"><i class="fa-solid ${s.icon}"></i> ${s.text}</span>
+        </div>
+      `;
+    }
+    function roomGridCardHTML(r){
+      const s = roomStatusForViewer(r, state.user.email);
+      const imgStyle = r.imageDataUrl ? `style="background-image:url('${r.imageDataUrl}')"` : ``;
+      return `
+        <div class="prop" data-room="${r.id}">
+          <div class="img" ${imgStyle}>
+            <div class="rate"><i class="fa-solid ${s.icon}"></i> ${escapeHtml(s.text)}</div>
+            <div class="chip"><i class="fa-solid fa-location-dot"></i> อาคาร ${r.building} • ชั้น ${r.floor}</div>
+          </div>
+          <div class="body">
+            <p class="name">ห้อง ${r.id}</p>
+            <div class="price">
+              <span>${fmt(r.price)} บาท/เดือน</span>
+              <span class="tiny muted" style="font-weight:900;">${r.type}</span>
+            </div>
+            <div class="facts">
+              <span><i class="fa-solid fa-bed"></i> ${r.beds} เตียง</span>
+              <span><i class="fa-solid fa-sitemap"></i> อาคาร ${r.building}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function emptyHTML(text){
+      return `<div class="card center tiny muted" style="padding:18px;">${escapeHtml(text)}</div>`;
+    }
+    
+    function bookingItemHTML(b, staffView=false){
+      const badge = statusBadge(b.status);
+      return `
+        <div class="item" data-booking="${b.id}">
+          <div class="thumb"><i class="fa-solid fa-file-signature"></i></div>
+          <div class="col">
+            <h4>${staffView ? escapeHtml(b.user) + " • " : ""}จองห้อง ${b.room}</h4>
+            <div class="meta">${b.id} • ${b.date}</div>
+            <div class="meta">หมายเหตุ: ${escapeHtml(b.note||"-")}</div>
+          </div>
+          <span class="badge ${badge.cls}">${badge.html}</span>
+        </div>
+      `;
+    }
+    function repairItemHTML(r, staffView=false){
+      const badge = repairBadge(r.status);
+      return `
+        <div class="item" data-repair="${r.id}">
+          <div class="thumb"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+          <div class="col">
+            <h4>${staffView ? escapeHtml(r.user) + " • " : ""}${escapeHtml(r.title)} (${r.room})</h4>
+            <div class="meta">${r.id} • ${r.date}</div>
+            <div class="meta">${escapeHtml((r.detail||"").slice(0,80))}${(r.detail||"").length>80?"…":""}</div>
+          </div>
+          <span class="badge ${badge.cls}">${badge.html}</span>
+        </div>
+      `;
+    }
+    function moveoutItemHTML(m, staffView=false){
+      const badge = statusBadge(m.status);
+      return `
+        <div class="item" data-moveout="${m.id}">
+          <div class="thumb"><i class="fa-solid fa-right-from-bracket"></i></div>
+          <div class="col">
+            <h4>${staffView ? escapeHtml(m.user) + " • " : ""}ย้ายออกห้อง ${m.room}</h4>
+            <div class="meta">${m.id} • ${m.date}</div>
+            <div class="meta">เหตุผล: ${escapeHtml(m.reason||"-")}</div>
+          </div>
+          <span class="badge ${badge.cls}">${badge.html}</span>
+        </div>
+      `;
+    }
+    
+    function renderUserHome(){
+      const rooms = [...state.rooms].filter(r => r.status === "available").slice(0,4);
+      $("#uFeaturedRooms").innerHTML = rooms.map(roomGridCardHTML).join("") || emptyHTML("ยังไม่มีห้องว่างแนะนำ");
+    
+      const approved = getApprovedBooking(state.user.email);
+      const pending = getPendingBooking(state.user.email);
+      const pendingMo = getPendingMoveout(state.user.email);
+    
+      if(approved){
+        $("#uStayLabel").textContent = `อยู่ห้อง ${approved.room}`;
+        $("#uStaySub").textContent = pendingMo ? `มีคำขอย้ายออก (รออนุมัติ)` : `อนุมัติแล้ว • ห้องเป็นของคุณ`;
+        $("#uStatusBadge").className = "badge b-good";
+        $("#uStatusBadge").innerHTML = `<i class="fa-solid fa-circle-check"></i> อนุมัติแล้ว`;
+      }else if(pending){
+        $("#uStayLabel").textContent = `คำขอห้อง ${pending.room}`;
+        $("#uStaySub").textContent = `ห้องถูกล็อกไว้ • รอเจ้าหน้าที่อนุมัติ`;
+        $("#uStatusBadge").className = "badge b-warn";
+        $("#uStatusBadge").innerHTML = `<i class="fa-regular fa-hourglass-half"></i> รออนุมัติ`;
+      }else{
+        $("#uStayLabel").textContent = `ยังไม่ได้จองห้อง`;
+        $("#uStaySub").textContent = `เลือกห้องที่ต้องการและส่งคำขอ`;
+        $("#uStatusBadge").className = "badge b-info";
+        $("#uStatusBadge").innerHTML = `<i class="fa-solid fa-circle-info"></i> ว่าง`;
+      }
+    }
+    
+    function renderUserRooms(){
+      const f = state.filters.room;
+      let rooms = [...state.rooms];
+    
+      if(f==="A"||f==="B") rooms = rooms.filter(r=>r.building===f);
+      if(f==="available") rooms = rooms.filter(r=>r.status==="available");
+      if(f==="female") rooms = rooms.filter(r=>r.type==="หญิง");
+      if(f==="male") rooms = rooms.filter(r=>r.type==="ชาย");
+    
+      const q = String(state.filters.roomSearch || "").trim().toLowerCase();
+      if(q){
+        rooms = rooms.filter(r => `${r.id} ${r.building} ${r.floor} ${r.type} ${r.note} อาคาร${r.building} ชั้น${r.floor}`.toLowerCase().includes(q));
+      }
+    
+      const roomSearchInput = $("#uRoomsSearch");
+      const homeSearchInput = $("#uSearch");
+      if(roomSearchInput && roomSearchInput.value !== state.filters.roomSearch) roomSearchInput.value = state.filters.roomSearch;
+      if(homeSearchInput && homeSearchInput.value !== state.filters.roomSearch) homeSearchInput.value = state.filters.roomSearch;
+    
+      $$("#u-rooms [data-filter]").forEach(p=>{
+        p.classList.toggle("active", p.dataset.filter === state.filters.room);
+      });
+    
+      $("#uRoomsList").innerHTML = rooms.map(roomListItemHTML).join("") || emptyHTML("ไม่พบห้องตามเงื่อนไข");
+    }
+    
+    function renderUserRequests(){
+      const tab = state.activeReqTab;
+      const email = state.user.email;
+    
+      if(tab==="booking"){
+        const items = (state.bookings||[])
+          .filter(b=>b.user===email)
+          .sort((a,b)=> String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+        $("#uReqList").innerHTML = items.map(b=>bookingItemHTML(b,false)).join("") || emptyHTML("ยังไม่มีคำขอจอง");
+      }
+      if(tab==="repair"){
+        const items = (state.repairs||[]).filter(r=>r.user===email);
+        $("#uReqList").innerHTML = items.map(r=>repairItemHTML(r,false)).join("") || emptyHTML("ยังไม่มีการแจ้งซ่อม");
+      }
+      if(tab==="moveout"){
+        const items = (state.moveouts||[]).filter(m=>m.user===email);
+        $("#uReqList").innerHTML = items.map(m=>moveoutItemHTML(m,false)).join("") || emptyHTML("ยังไม่มีคำขอย้ายออก");
+      }
+    }
+    
+    function renderUserProfileCard(){
+      $("#profileNameText").textContent = state.user.name || "นักเรียน SVC";
+    
+      const av = $("#profileAvatar");
+      if(state.user.avatarDataUrl){
+        av.style.backgroundImage = `url('${state.user.avatarDataUrl}')`;
+        av.innerHTML = "";
+      }else{
+        av.style.backgroundImage = "";
+        av.innerHTML = `<i class="fa-regular fa-user fa-xl"></i>`;
+      }
+    
+      const cover = $("#profileCover");
+      if(state.user.coverDataUrl){
+        cover.style.backgroundImage = `url('${state.user.coverDataUrl}')`;
+      }else{
+        cover.style.backgroundImage = "";
+      }
+    
+      $("#uStudentId").value = state.user.studentId || "";
+      $("#uPhone").value = state.user.phone || "";
+    
+      $$("#profileSeg button").forEach(btn=>{
+        btn.classList.toggle("active", btn.dataset.ptab===state.activeProfileTab);
+      });
+    }
+    
+    function renderStaffDashboard(){
+      const q = ($("#sSearch").value||"").trim().toLowerCase();
+      let rooms = [...state.rooms];
+      if(q){
+        rooms = rooms.filter(r => `${r.id} ${r.building} ${r.floor} ${r.type} ${r.note}`.toLowerCase().includes(q));
+      }
+      $("#sDashGrid").innerHTML = rooms.map(roomGridCardHTML).join("") || emptyHTML("ไม่มีห้อง");
+    
+      const recent = [
+        ...(state.bookings||[]).filter(b=>b.status==="pending").slice(0,2).map(b=>({type:"booking", data:b})),
+        ...(state.repairs||[]).filter(r=>r.status!=="done").slice(0,2).map(r=>({type:"repair", data:r})),
+        ...(state.moveouts||[]).filter(m=>m.status==="pending").slice(0,2).map(m=>({type:"moveout", data:m})),
+      ].slice(0,6);
+    
+      $("#sRecent").innerHTML = recent.map(x=>{
+        if(x.type==="booking") return bookingItemHTML(x.data, true);
+        if(x.type==="repair") return repairItemHTML(x.data, true);
+        return moveoutItemHTML(x.data, true);
+      }).join("") || emptyHTML("ไม่มีงานค้าง");
+    }
+    function renderStaffRooms(){
+      $("#sRoomsList").innerHTML = state.rooms.map(roomListItemHTML).join("") || emptyHTML("ยังไม่มีข้อมูลห้อง");
+    }
+    function renderStaffApprovals(){
+      const tab = state.activeStaffTab;
+      let html = "";
+      if(tab==="booking"){
+        const arr = (state.bookings||[]).filter(b=>b.status==="pending");
+        html = arr.map(b=>bookingItemHTML(b, true)).join("") || emptyHTML("ไม่มีคำขอจองรออนุมัติ");
+      }
+      if(tab==="repair"){
+        const arr = (state.repairs||[]).filter(r=>r.status!=="done");
+        html = arr.map(r=>repairItemHTML(r, true)).join("") || emptyHTML("ไม่มีงานซ่อมค้าง");
+      }
+      if(tab==="moveout"){
+        const arr = (state.moveouts||[]).filter(m=>m.status==="pending");
+        html = arr.map(m=>moveoutItemHTML(m, true)).join("") || emptyHTML("ไม่มีคำขอย้ายออกรออนุมัติ");
+      }
+      $("#sApprovalsList").innerHTML = html;
+    }
+    
+    function renderAll(){
+      if(state.role==="user"){
+        renderUserHome();
+        renderUserRooms();
+        renderUserRequests();
+        renderUserProfileCard();
+      }else{
+        renderStaffDashboard();
+        renderStaffRooms();
+        renderStaffApprovals();
+      }
+      bindDynamicClicks();
+      updateBellBadges();
+    }
+    
+    function bindDynamicClicks(){
+      $$("[data-room]").forEach(el=>{
+        el.onclick = ()=>{
+          const id = el.dataset.room;
+          const r = state.rooms.find(x=>x.id===id);
+          if(r) openSheet("roomDetail", r);
+        };
+      });
+    
+      $$("[data-booking]").forEach(el=>{
+        el.onclick = ()=>{
+          const id = el.dataset.booking;
+          const b = (state.bookings||[]).find(x=>x.id===id);
+          if(!b) return;
+          if(state.role==="staff") openSheet("approvalBooking", b);
+          else openSheet("userBookingDetail", b);
+        };
+      });
+    
+      $$("[data-repair]").forEach(el=>{
+        el.onclick = ()=>{
+          const id = el.dataset.repair;
+          const r = (state.repairs||[]).find(x=>x.id===id);
+          if(!r) return;
+          if(state.role==="staff") openSheet("approvalRepair", r);
+          else openSheet("simple", { title:`ใบงานซ่อม ${r.id}`, text:`ห้อง ${r.room}<br>สถานะ: <b>${stripHtml(repairBadge(r.status).html)}</b><br>${escapeHtml(r.title)}` });
+        };
+      });
+    
+      $$("[data-moveout]").forEach(el=>{
+        el.onclick = ()=>{
+          const id = el.dataset.moveout;
+          const m = (state.moveouts||[]).find(x=>x.id===id);
+          if(!m) return;
+          if(state.role==="staff") openSheet("approvalMoveout", m);
+          else openSheet("simple", { title:`คำขอย้ายออก ${m.id}`, text:`ห้อง ${m.room}<br>สถานะ: <b>${stripHtml(statusBadge(m.status).html)}</b><br>เหตุผล: ${escapeHtml(m.reason||"")}` });
+        };
+      });
+    }
+    
+    function setReqTab(tab){
+      state.activeReqTab = tab;
+      saveLocal();
+      $$("[data-reqtab]").forEach(btn=> btn.classList.toggle("active", btn.dataset.reqtab===tab));
+      renderUserRequests();
+    }
+    function setStaffTab(tab){
+      state.activeStaffTab = tab;
+      saveLocal();
+      $$("[data-stab]").forEach(btn=> btn.classList.toggle("active", btn.dataset.stab===tab));
+      renderStaffApprovals();
+    }
+    
+    function setRole(role){
+      state.role = role;
+      saveLocal();
+    
+      $("#navUser").style.display = role==="user" ? "" : "none";
+      $("#navStaff").style.display = role==="staff" ? "" : "none";
+    
+      if(role==="user") showScreen("u-home");
+      else showScreen("s-dashboard");
+    }
+    function enterApp(){
+      $("#app").classList.remove("is-login");
+      $("#screenLogin").style.display="none";
+      $("#topbar").style.display="";
+      $("#content").style.display="";
+      $(".bottom").style.display="";
+      setRole(state.role);
+    }
+    function goLogin(){
+      $("#app").classList.add("is-login");
+      $("#screenLogin").style.display="";
+      $("#topbar").style.display="none";
+      $("#content").style.display="none";
+      $(".bottom").style.display="none";
+    }
+    
+    function bindStatic(){
+      $$("#navUser a, #navStaff a").forEach(a=>{
+        a.onclick = (e)=>{
+          e.preventDefault();
+          showScreen(a.dataset.go);
+        };
+      });
+    
+      $$(".qa[data-go]").forEach(el=>{
+        el.addEventListener("click", ()=> showScreen(el.dataset.go));
+      });
+    
+      $$("[data-open]").forEach(el=>{
+        el.addEventListener("click", ()=> openSheet(el.dataset.open));
+      });
+    
+      $$("#u-rooms [data-filter]").forEach(p=>{
+        p.onclick = ()=>{
+          $$("#u-rooms [data-filter]").forEach(x=>x.classList.remove("active"));
+          p.classList.add("active");
+          state.filters.room = p.dataset.filter;
+          saveLocal();
+          renderUserRooms();
+        };
+      });
+    
+      $("#uSearch").addEventListener("input", (e)=>{
+        setRoomSearch(e.target.value);
+        renderUserRooms();
+      });
+      $("#uSearch").addEventListener("keydown", (e)=>{
+        if(e.key === "Enter"){
+          e.preventDefault();
+          showScreen("u-rooms");
+        }
+      });
+    
+      $("#uRoomsSearch").addEventListener("input", (e)=>{
+        setRoomSearch(e.target.value);
+        renderUserRooms();
+      });
+    
+      $("#clearRoomSearchBtn").onclick = ()=>{
+        setRoomSearch("");
+        renderUserRooms();
+        toast("ล้างคำค้นหาแล้ว");
+      };
+    
+      $("#uFilter").onclick = ()=> showScreen("u-rooms");
+    
+      $("#sSearch").addEventListener("input", ()=> renderStaffDashboard());
+    
+      $$("[data-reqtab]").forEach(btn=>{
+        btn.onclick = ()=> setReqTab(btn.dataset.reqtab);
+      });
+    
+      $$("[data-stab]").forEach(btn=>{
+        btn.onclick = ()=> setStaffTab(btn.dataset.stab);
+      });
+    
+      $("#btnBell").onclick = ()=> openSheet("notifications");
+    
+      $("#btnProfile").onclick = ()=> showScreen(state.role==="user" ? "u-profile" : "s-more");
+    
+      $("#addRoomBtn").onclick = ()=> openSheet("addRoom");
+      $("#addRoomBtn2").onclick = ()=> openSheet("addRoom");
+      $("#exportBtn").onclick = ()=> openSheet("simple", { title:"รายงาน ", text:"เวอร์ชันจริงสามารถ Export PDF/Excel ได้" });
+      $("#exportBtn2").onclick = ()=> openSheet("simple", { title:"รายงาน ", text:"เวอร์ชันจริงสามารถ Export PDF/Excel ได้" });
+    
+      $("#residentStudentsBtn").onclick = ()=> openSheet("studentResidents");
+      $("#manageUsersBtn").onclick = ()=> openSheet("manageUsers");
+      $("#settingsBtn").onclick = ()=> openSheet("simple", { title:"ตั้งค่า ", text:"เวอร์ชันจริงจะมีตั้งค่านโยบาย/ค่าใช้จ่าย" });
+      $("#logoutStaffBtn").onclick = ()=>{ goLogin(); toast("ออกจากระบบแล้ว"); };
+    
+      $("#sReload").onclick = ()=>{ renderAll(); toast("รีเฟรชแล้ว"); };
+      $("#sFiltersBtn").onclick = ()=> openSheet("simple", { title:"Filters ", text:"เวอร์ชันจริงทำเป็นตัวกรองหลายเงื่อนไขได้" });
+    
+      $("#profileBack").onclick = ()=> showScreen("u-home");
+      $("#profileTools").onclick = ()=> openSheet("profileTools");
+      $("#coverAddBtn").onclick = ()=> coverInput.click();
+      $("#profileAvatar").onclick = ()=> avatarInput.click();
+    
+      $$("#profileSeg button").forEach(btn=>{
+        btn.onclick = ()=>{
+          state.activeProfileTab = btn.dataset.ptab;
+          saveLocal();
+          renderUserProfileCard();
+          showScreen("u-requests");
+          setReqTab(state.activeProfileTab);
+        };
+      });
+    
+      $("#socIG").onclick = ()=> toast("Instagram ");
+      $("#socX").onclick = ()=> toast("X ");
+      $("#socAt").onclick = ()=> toast("Contact ");
+    
+      $("#saveProfileBtn").onclick = ()=>{
+        state.user.studentId = ($("#uStudentId").value||"").trim();
+        state.user.phone = ($("#uPhone").value||"").trim();
+        syncCurrentUserToStore();
+        saveLocal();
+        addNotification(state.user.email, "บันทึกโปรไฟล์แล้ว", "อัปเดตข้อมูลรหัสนักศึกษา/เบอร์โทร");
+        toast("บันทึกโปรไฟล์แล้ว");
+      };
+      $("#logoutBtn").onclick = ()=>{
+        saveLocal();
+        goLogin();
+        toast("ออกจากระบบแล้ว");
+      };
+    
+      $("#overlay").addEventListener("click", (e)=>{
+        if(e.target.id==="overlay") closeSheet();
+      });
+    
+      $("#imgCloseBtn").onclick = closeImageViewer;
+      $("#imgOverlay").addEventListener("click", (e)=>{
+        if(e.target.id==="imgOverlay") closeImageViewer();
+      });
+    
+      $("#roleUserBtn").onclick = ()=>{
+        $("#roleUserBtn").classList.add("active");
+        $("#roleStaffBtn").classList.remove("active");
+        state.role = "user";
+      };
+      $("#roleStaffBtn").onclick = ()=>{
+        $("#roleStaffBtn").classList.add("active");
+        $("#roleUserBtn").classList.remove("active");
+        state.role = "staff";
+      };
+    
+      $("#loginBtn").onclick = ()=>{
+        const email = ($("#loginEmail").value || "").trim().toLowerCase();
+        const pass  = ($("#loginPass").value || "").trim();
+        const wantRole = state.role;
+    
+        const acc = getAccount(email);
+    
+        if(!acc){
+          toast("ไม่พบบัญชีผู้ใช้นี้");
+          return;
+        }
+        if(acc.password !== pass){
+          toast("รหัสผ่านไม่ถูกต้อง");
+          return;
+        }
+        if(acc.role !== wantRole){
+          toast(wantRole === "staff" ? "บัญชีนี้ไม่ใช่เจ้าหน้าที่" : "บัญชีนี้ไม่ใช่ผู้ใช้ทั่วไป");
+          return;
+        }
+    
+        syncCurrentUserFromStore(email);
+        if(acc.name && !state.user.name){
+          state.user.name = acc.name;
+        }
+    
+        saveLocal();
+    
+        if(wantRole==="user"){
+          addNotification(email, "เข้าสู่ระบบสำเร็จ", "ยินดีต้อนรับเข้าสู่ระบบหอพัก");
+        }else{
+          addNotification("staff", "เข้าสู่ระบบเจ้าหน้าที่", "ยินดีต้อนรับเข้าสู่ศูนย์จัดการหอพัก");
+        }
+    
+        enterApp();
+        toast("เข้าสู่ระบบสำเร็จ");
+      };
+    
+      $("#registerBtn").onclick = ()=> openSheet("registerForm");
+      $("#forgotBtn").onclick = ()=> openSheet("simple", { title:"ลืมรหัสผ่าน ", text:"เวอร์ชันจริงเพิ่มรีเซ็ตรหัสผ่านได้" });
+      $("#backBtn").onclick = ()=> toast("เดโมหน้าเดียว (Login)");
+    
+      $("#btnReset").onclick = ()=>{
+        localStorage.removeItem("svcDormDemo");
+        location.reload();
+      };
+    }
+    
+    function init(){
+      loadLocal();
+      goLogin();
+    
+      if(state.role==="staff"){
+        $("#roleStaffBtn").classList.add("active");
+        $("#roleUserBtn").classList.remove("active");
+      }
+    
+      bindStatic();
+      renderAll();
+    }
+    init();
+    </script>
+</body>
+</html>
